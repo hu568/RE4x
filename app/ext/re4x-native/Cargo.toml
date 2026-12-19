@@ -1,0 +1,21 @@
+[package]
+name = "re4x-native"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "re4x_native"
+
+[workspace]
+
+[dependencies]
+nsh-core = "0.10.1"
+rfd = "0.15"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3"

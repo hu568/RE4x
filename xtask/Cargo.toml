@@ -1,0 +1,20 @@
+[package]
+name = "xtask"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Build, check, test, version and package the RE4x SD Enhance NSH app"
+
+[[bin]]
+name = "xtask"
+path = "src/main.rs"
+
+[workspace]
+
+[dependencies]
+serde_json = "1.0"
+sha2 = "0.11"
+# zip 9 needs an explicit flate2 backend for Deflated entries; the default
+# feature set pulls in zstd/bzip2/aes etc. that this tool never uses.
+zip = { version = "9.10", default-features = false, features = ["deflate-flate2"] }
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }

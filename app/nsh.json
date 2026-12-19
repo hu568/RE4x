@@ -1,0 +1,14 @@
+{
+  "name": "RE4x SD Enhance",
+  "id": "com.hu568.re4x",
+  "version": "3.0.0",
+  "build": 1,
+  "nsh": ">=0.10.1, <0.11",
+  "icon": "icon.png",
+  "dependencies": {
+    "re4x-native": {
+      "path": "ext/re4x-native"
+    }
+  },
+  "appearance": "system"
+}

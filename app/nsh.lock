@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "re4x-native",
+      "version": "0.1.0",
+      "path": "ext/re4x-native",
+      "module": "re4x-native"
+    }
+  ]
+}

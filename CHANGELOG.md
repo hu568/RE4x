@@ -1,5 +1,33 @@
 # Changelog
 
+## v3.0.0 (2026-12-19)
+
+### ✨ 新功能
+
+- **Native Shell + Rust 重写**：桌面应用由 Python(pywebview)+HTML 重写为 NSH 0.10.1 原生应用——TSX 界面（内嵌 QuickJS 执行，Win32 原生窗口 + Direct2D 绘制，不依赖 WebView2/浏览器），业务核心为随应用编译的 Rust 原生模块 `app/ext/re4x-native`（nshm，`nsh-core 0.10.1`）。发布产物为 `RE4x SD Enhance.exe` + `nsh/` 的便携目录，运行时不需要 Python、Node、.NET 或网络
+- **原生界面与四页工作流**：保留中文界面、WinUI 风格与单张图片 / 批量处理 / 目录批量 / 视频处理四页；四页共享放大设置（1–8x 比例或目标尺寸、contain/cover、第二模型混合、输出格式随页面切换）；全部改用 NSH 原生基元（View/Text/Scroll/Image/Input/Slider/Switch/Combobox/Dialog/InfoBar 等）与 NSH 样式/主题令牌，不引入 React/Vue/DOM/HTML；深浅主题跟随系统并可手动切换，选择经 NSH Storage 持久化
+- **原生文件与结果操作**：图片/视频/目录/另存为对话框改由 Rust `rfd` 提供；新增拖拽（`onFileDrop`，前后端共用同一份扩展名列表，GIF 不再被当作图片输入）与图片预览；结果卡片保留「打开 / 所在文件夹 / 另存为…」，另存为改为直接复制到对话框选定的完整目标文件路径；「关于」保留 GitHub 链接（NSH `openUrl` 交系统默认浏览器打开）与复制链接反馈，日志只显示相对路径 `logs/sd-enhance.log`
+- **任务与进度模型重构**：任务状态固定为 `queued | running | succeeded | failed`，进度阶段改用 `Stage` 枚举再映射中文文案（取代 `upscaling_frame_204` 这类字符串解析）；最多保留 100 个任务，超限只淘汰最早完成的并清理其结果缓存；结果与临时文件继续放在 `TMP/`
+- **启动自检与子进程托管**：启动即检查引擎、ffmpeg、模型并给出可操作的中文提示；子进程统一用参数数组直接启动（不经 shell、无控制台窗口），同时排空 stdout/stderr，Windows Job Object 在超时或应用退出时结束整棵进程树；引擎调用仍由全局 GPU 锁串行化
+- **日志与缓存保持并加固**：`logs/sd-enhance.log`（每日午夜轮转保留 7 天）记录启动、任务生命周期、子进程命令与失败 stderr 尾段；清理缓存只清 `TMP/` 内容、不跟随链接，有任务运行时拒绝（`tasks-running`）；`RE4X_HOME` 可覆盖应用根目录，打包时默认取 exe 所在目录
+- **新构建与发版工具链 `xtask/`**：独立 Rust 二进制提供 `check`（`nsh check app`）、`test`（`nsh test app`）、`package [--skip-build]`、`version [X.Y.Z] [--build N]`；`package` 调 `nsh package app --target windows` 后组装 `release/RE4x-SD-Enhance-v<version>/`（应用 exe 与 `nsh/` 在根，原样复制 `tools/` 与文档），用 zip crate（deflate）打出顶层目录统一的发行 zip；打包时核对 tools 哈希基线，打印大小与 sha256，并回读 zip 逐条校验条目名
+- **测试体系更新**：TSX 无头 UI 测试（`nsh test app`）覆盖四页切换、校验提示、任务中禁重复提交、进度阶段文案、结果动作、清理缓存被拒/成功、关于、主题持久化、单图/视频槽分离与拖拽扩展名；Rust 侧有纯逻辑单元测试与真实引擎/ffmpeg 集成测试（`app/ext/re4x-native/tests/real_assets.rs`，无 mock）；`xtask` 自身带单元测试与 CLI 测试
+
+### 🛠 修复
+
+- **单图与视频槽位串用**：旧界面两类文件共用一个变量，切换页面可能残留另一页的文件；新界面使用相互独立的槽位
+- **GIF 可拖入却无法处理**：前端选择/拖拽与后端校验统一读取 `AppInfo` 的同一份扩展名与格式列表（图片 `.jpg .jpeg .png .webp .bmp .tiff`，视频 `.mp4 .webm .avi .mov .mkv`；图片输出 png/jpg，视频输出 mp4/mov/gif）
+- **移除 .NET / WebView2 启动链**：不再依赖 .NET Framework 4.8、WebView2 与 pythonnet 重试逻辑；工具缺失由启动自检返回可操作的中文问题列表，而不是窗口崩溃
+- **保留 v2.x 已修复的行为并等价迁移**：模型基名折叠导致静默黑帧（真实文件干解析）、批量/目录忽略尺寸模式、视频尺寸模式奇数宽高导致 libx264 失败（最终宽高取偶数且 ≥2）、错误日志只截头部而丢失真实报错（保留 stderr 尾段）、超大源图不再受 Pillow 像素上限限制（Rust 侧仅读文件头）等
+
+### 📜 合规
+
+- 移除 Python 实现（`server/`、`server/tests/`、`package_release.py`）及 pywebview、WinUIonWeb CSS 等仅属于旧网页界面的依赖；发行包不再包含 Python 运行时或 WebView 资源
+- 工具链固定为 NSH **0.10.1** 与 Rust **1.97.0**（MSVC）+ Windows SDK；`app/nsh.json` 声明 `nsh: ">=0.10.1, <0.11"`，`nsh.lock` 锁定扩展依赖版本
+- `tools/`（`ffmpeg.exe`、`realesrgan-ncnn-vulkan.exe`、`vcomp140.dll`、`models/`）继续原样分发，不重编译；`xtask package` 逐个核对 sha256 与 `PLAN/tools-baseline.sha256`（内置副本 `xtask/tools-baseline.sha256`）一致后才写入发行包
+- 新增第三方组件 Native Shell (NSH)（Apache-2.0，https://nsh.dev）作为界面框架与随包运行时；Real-ESRGAN(BSD-3)、FFmpeg(LGPL/GPL)、ncnn(BSD-3)、glslang(BSD-3)、RE+SPANV2(NTIRE2026) 等原有组件许可不变
+- 应用本身不发起网络请求，不提供 HTTP 服务、不监听端口；仅「关于」中的 GitHub 链接经系统默认浏览器打开；构建工具链首次使用 NSH 时下载 TypeScript 编译器属于开发期行为，不是运行时依赖
+
 ## v2.5.0 (2026-10-14)
 
 ### ✨ 新功能

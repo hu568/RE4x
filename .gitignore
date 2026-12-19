@@ -2,6 +2,7 @@
 TMP/
 tmp_frames/
 out_frames/
+PLAN/
 
 # 输出文件
 output.png
@@ -55,6 +56,12 @@ reasonix.toml
 
 # 发行版产物
 release/
+
+# Native Shell / Rust 构建产物
+app/.nsh/
+app/target/
+app/ext/*/target/
+xtask/target/
 
 # Windows 系统文件
 Thumbs.db
