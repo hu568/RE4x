@@ -434,7 +434,7 @@ pub fn clear_filter_cache() {
         .clear();
 }
 
-/// What probe_video_info learned about a video (unknown fields stay None;
+/// What probe_video_info learned about a video: unknown fields stay None;
 /// fps falls back to 24.0).
 #[derive(Clone, Debug, PartialEq)]
 pub struct VideoInfo {
@@ -659,7 +659,7 @@ fn fps_text(fps: f64) -> String {
 }
 
 // ---------------------------------------------------------------------------
-// Single-pass video (issue #3: in-process realesrgan filter)
+// Single-pass video: issue #3, in-process realesrgan filter
 // ---------------------------------------------------------------------------
 
 /// Where the single-pass filter chain should land.

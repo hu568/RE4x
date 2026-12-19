@@ -211,10 +211,7 @@ pub fn validate_params(
         ));
     }
 
-    let has_dim = params.width.is_some() && params.height.is_some();
-    let (target_scale, final_w, final_h) = if has_dim {
-        let width = params.width.unwrap();
-        let height = params.height.unwrap();
+    let (target_scale, final_w, final_h) = if let (Some(width), Some(height)) = (params.width, params.height) {
         if width < 1 || height < 1 {
             return Err("Width and height must be positive".to_string());
         }

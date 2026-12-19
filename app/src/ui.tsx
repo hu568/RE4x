@@ -126,7 +126,7 @@ export function AccentButton(props: {
   );
 }
 
-/** A neutral WinUI-style button: light fill, 1px border, rounded corners. */
+/** A neutral secondary button: subtle fill, 1px border, rounded corners. */
 export function SecondaryButton(props: {
   label: string;
   onPress: () => void;
@@ -150,7 +150,7 @@ export function SecondaryButton(props: {
         backgroundColor: palette().controlBg,
         flexShrink: 0,
       }}
-      hoverStyle={{ backgroundColor: palette().hover }}
+      hoverStyle={{ backgroundColor: palette().controlHover }}
       activeStyle={{ opacity: 0.72 }}
       disabledStyle={{ opacity: 0.4 }}
     >

@@ -1,10 +1,10 @@
-// The app shell: left WinUI-style navigation + the scrollable content area.
+// The app shell: left side navigation + the scrollable content area.
 import { Scroll, Text, View, colorScheme } from "nsh";
 import type { TextStyle } from "nsh";
 import { Switch } from "nsh/base";
 import { PAGE_ORDER, PAGE_TITLES, type PageId } from "./format";
 import { AboutDialog, ClearCacheDialog } from "./dialogs";
-import { BatchSource, DirSource, SingleSource, VideoSource } from "./pages";
+import { BatchSource, DirSource, SingleSource, ClipSource } from "./pages";
 import { TaskZone } from "./results";
 import { SettingsPanel } from "./settings";
 import {
@@ -60,7 +60,7 @@ function NavItem(props: { id: PageId }) {
           width: 3,
           height: 16,
           borderRadius: 2,
-          backgroundColor: page() === props.id ? palette().accent : "transparent",
+          backgroundColor: page() === props.id ? palette().accentBorder : "transparent",
         }}
       />
       <Text
@@ -105,8 +105,13 @@ function ThemeSwitch() {
       checked={colorScheme() === "dark"}
       onChange={({ checked }) => applyThemeChoice(checked)}
       accessibilityLabel="深色模式"
-      trackClass="w-10 rounded-full bg-neutral-300 p-0.5 transition-colors checked:bg-sky-600 dark:bg-neutral-600 dark:checked:bg-sky-400"
-      thumbClass="size-4 rounded-full bg-white shadow-sm transition-transform checked:translate-x-5"
+      trackClass="w-10 rounded-full p-0.5 transition-colors"
+      trackStyle={{
+        backgroundColor: colorScheme() === "dark" ? palette().accent : palette().switchTrack,
+        boxShadow: "inset 0 0 0 1px " + palette().inputBorder,
+      }}
+      thumbClass="size-4 rounded-full shadow-sm transition-transform checked:translate-x-5"
+      thumbStyle={{ backgroundColor: colorScheme() === "dark" ? palette().accentForeground : palette().switchKnob }}
     />
   );
 }
@@ -212,7 +217,7 @@ function ContentArea() {
       <If when={page() === "single"}>{() => <SingleSource />}</If>
       <If when={page() === "batch"}>{() => <BatchSource />}</If>
       <If when={page() === "dir"}>{() => <DirSource />}</If>
-      <If when={page() === "video"}>{() => <VideoSource />}</If>
+      <If when={page() === "clip"}>{() => <ClipSource />}</If>
       <SettingsPanel />
       <TaskZone />
     </Scroll>

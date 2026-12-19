@@ -2,16 +2,16 @@
 // checks. No NSH imports here, so the rules stay easy to reason about.
 import type { Stage, TaskStatus } from "./backend";
 
-export type PageId = "single" | "batch" | "dir" | "video";
+export type PageId = "single" | "batch" | "dir" | "clip";
 
 export const PAGE_TITLES: Record<PageId, string> = {
   single: "单张图片",
   batch: "批量处理",
   dir: "目录批量",
-  video: "视频处理",
+  clip: "视频处理",
 };
 
-export const PAGE_ORDER: PageId[] = ["single", "batch", "dir", "video"];
+export const PAGE_ORDER: PageId[] = ["single", "batch", "dir", "clip"];
 
 /** Normalizes an enum-like value from the backend: `"extractingFrames"`,
  *  `"extracting_frames"` and `"ExtractingFrames"` all read the same. */

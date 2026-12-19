@@ -57,7 +57,7 @@ function settingDescStyle(): TextStyle {
   return { color: palette().textTertiary, fontSize: 12, lineHeight: 18 };
 }
 
-/** One WinUI SettingsCard-style row: title + description left, control right. */
+/** One settings row: title + description left, control right. */
 function SettingCard(props: {
   title: string;
   desc?: string;
@@ -111,8 +111,17 @@ function comboPopupStyle(): ViewStyle {
   };
 }
 
-const COMBO_ITEM_CLASS =
-  "rounded-md px-2 py-1.5 text-[13px] text-neutral-800 dark:text-neutral-100 focus:bg-neutral-100 dark:focus:bg-neutral-700 selected:bg-sky-50 dark:selected:bg-sky-900";
+// nsh/base's Combobox rows take colours only through classes (their focus:/selected:
+// states), so mirror the palette's exact hex colours in Tailwind arbitrary values.
+// palette() is read on every render, so a theme switch recolours those rows too.
+function comboItemClass(): string {
+  const p = palette();
+  return "rounded-md px-2 py-1.5 text-[13px] focus:bg-[" + p.hover + "] selected:bg-[" + p.accentSubtle + "]";
+}
+
+function comboItemStyle(): TextStyle {
+  return { color: palette().text };
+}
 
 function chevron() {
   return <Text style={{ color: palette().textTertiary, fontSize: 11, paddingLeft: 2 }}>▾</Text>;
@@ -139,7 +148,8 @@ function ModelCombobox() {
       style={comboStyle()}
       inputStyle={comboInputStyle()}
       popupStyle={comboPopupStyle()}
-      itemClass={COMBO_ITEM_CLASS}
+      itemClass={comboItemClass()}
+      itemStyle={comboItemStyle()}
       triggerButton={chevron()}
       empty={<Text style={{ color: palette().textTertiary, fontSize: 13, padding: 8 }}>没有可用模型</Text>}
     />
@@ -166,14 +176,15 @@ function SecondModelCombobox() {
       style={comboStyle()}
       inputStyle={comboInputStyle()}
       popupStyle={comboPopupStyle()}
-      itemClass={COMBO_ITEM_CLASS}
+      itemClass={comboItemClass()}
+      itemStyle={comboItemStyle()}
       triggerButton={chevron()}
     />
   );
 }
 
 function formatItems(): SelectItem[] {
-  const video = page() === "video";
+  const video = page() === "clip";
   const list = video ? videoFormats() : imageFormats();
   return list.map((f) => ({ value: f, title: formatTitle(f, video) }));
 }
@@ -192,7 +203,8 @@ function FormatCombobox() {
       style={comboStyle()}
       inputStyle={comboInputStyle()}
       popupStyle={comboPopupStyle()}
-      itemClass={COMBO_ITEM_CLASS}
+      itemClass={comboItemClass()}
+      itemStyle={comboItemStyle()}
       triggerButton={chevron()}
     />
   );
@@ -246,7 +258,7 @@ function ModeSelector() {
         borderRadius: 7,
         borderWidth: 1,
         borderColor: palette().inputBorder,
-        backgroundColor: palette().trackBg,
+        backgroundColor: palette().segmentBg,
         flexShrink: 0,
       }}
     >
@@ -259,9 +271,28 @@ function ModeSelector() {
 /* ── sliders ───────────────────────────────────────────────────────────── */
 
 const SLIDER_TRACK_CLASS = "h-5 flex-1 justify-center";
-const SLIDER_INDICATOR_CLASS = "h-1 rounded-full bg-neutral-300 dark:bg-neutral-600";
-const SLIDER_RANGE_CLASS = "h-1 rounded-full bg-sky-600 dark:bg-sky-400";
-const SLIDER_THUMB_CLASS = "size-4 rounded-full bg-white shadow-sm";
+const SLIDER_INDICATOR_CLASS = "h-1 rounded-full";
+const SLIDER_RANGE_CLASS = "h-1 rounded-full";
+const SLIDER_THUMB_CLASS = "size-4 rounded-full shadow-sm";
+
+// The rail and fill keep Skynight's range look (--line-2 rail, --btn-text / --text
+// thumb); colours come from palette() instead of hard-coded Tailwind palette classes.
+function sliderIndicatorStyle(): ViewStyle {
+  return { backgroundColor: palette().trackBg };
+}
+
+function sliderRangeStyle(): ViewStyle {
+  return { backgroundColor: palette().progressFill };
+}
+
+function sliderThumbStyle(): ViewStyle {
+  const p = palette();
+  return {
+    backgroundColor: p.sliderThumb,
+    borderWidth: 1,
+    borderColor: p.sliderThumbBorder,
+  };
+}
 
 function ScaleSlider() {
   return (
@@ -277,8 +308,11 @@ function ScaleSlider() {
       class="flex-row items-center gap-3"
       trackClass={SLIDER_TRACK_CLASS}
       indicatorClass={SLIDER_INDICATOR_CLASS}
+      indicatorStyle={sliderIndicatorStyle()}
       rangeClass={SLIDER_RANGE_CLASS}
+      rangeStyle={sliderRangeStyle()}
       thumbClass={SLIDER_THUMB_CLASS}
+      thumbStyle={sliderThumbStyle()}
     >
       <Text
         testID="scale-value"
@@ -304,8 +338,11 @@ function MixSlider() {
       class="flex-row items-center gap-3"
       trackClass={SLIDER_TRACK_CLASS}
       indicatorClass={SLIDER_INDICATOR_CLASS}
+      indicatorStyle={sliderIndicatorStyle()}
       rangeClass={SLIDER_RANGE_CLASS}
+      rangeStyle={sliderRangeStyle()}
       thumbClass={SLIDER_THUMB_CLASS}
+      thumbStyle={sliderThumbStyle()}
     >
       <Text
         testID="mix-value"
@@ -319,6 +356,9 @@ function MixSlider() {
 
 /* ── switches and numeric inputs ───────────────────────────────────────── */
 
+// Only reads inside a binding are tracked: NSH runs a component once and
+// re-evaluates the expressions in its JSX, so `crop()`/`palette()` stay inline
+// here instead of being captured in a local (the same reason ThemeSwitch does).
 function CropSwitch() {
   return (
     <Switch
@@ -326,8 +366,13 @@ function CropSwitch() {
       checked={crop()}
       onChange={({ checked }) => crop.set(checked)}
       accessibilityLabel="裁剪到目标尺寸"
-      trackClass="w-10 rounded-full bg-neutral-300 p-0.5 transition-colors checked:bg-sky-600 dark:bg-neutral-600 dark:checked:bg-sky-400"
-      thumbClass="size-4 rounded-full bg-white shadow-sm transition-transform checked:translate-x-5"
+      trackClass="w-10 rounded-full p-0.5 transition-colors"
+      trackStyle={{
+        backgroundColor: crop() ? palette().accent : palette().switchTrack,
+        boxShadow: "inset 0 0 0 1px " + palette().inputBorder,
+      }}
+      thumbClass="size-4 rounded-full shadow-sm transition-transform checked:translate-x-5"
+      thumbStyle={{ backgroundColor: crop() ? palette().accentForeground : palette().switchKnob }}
     />
   );
 }
@@ -421,7 +466,7 @@ export function SettingsPanel() {
         </If>
         <SettingCard
           title="输出格式"
-          desc={formatDescription(page() === "video")}
+          desc={formatDescription(page() === "clip")}
           testID="setting-format"
         >
           <FormatCombobox />

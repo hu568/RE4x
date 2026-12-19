@@ -37,6 +37,5 @@
   - ncnn                (BSD-3-Clause)   https://github.com/Tencent/ncnn
   - glslang             (BSD-3-Clause)   https://github.com/KhronosGroup/glslang
   - RE+SPANV2           (详见 engine-src/LICENSE)  NTIRE2026 高效超分引擎/模型
-  - DirectX Shader Compiler (LLVM/MIT/MS 许可，随 NSH 运行时分发)
 
 ================================================================

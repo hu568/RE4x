@@ -772,7 +772,7 @@ fn video_single_pass_mp4_preserves_audio_and_uses_realesrgan_filter() {
         "bundled ffmpeg must register the realesrgan filter for the single-pass test"
     );
 
-    // A short remuxed clip of the real demo video (audio stream copied), to
+    // A short remuxed clip of the real demo video: audio stream copied, to
     // keep the real filter run reasonable.
     let clip = th.dir.path().join("short.mp4");
     make_clip(&th.home, &th.source_video, &clip, &["-t", "0.8", "-c", "copy", "-movflags", "+faststart"]);

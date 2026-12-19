@@ -74,6 +74,17 @@ fn make_fake_project(root: &Path) -> String {
     fs::write(pkg.join("nsh").join("app.json"), "{\"version\":\"3.0.0\"}").unwrap();
     fs::write(pkg.join("nsh").join("bundle.nshc"), b"bytecode").unwrap();
     fs::write(pkg.join("nsh").join("assets").join("note.txt"), b"asset").unwrap();
+    // NSH always ships the DirectX shader compiler for a runner that links its
+    // shader feature; RE4x mounts no Shader, so `xtask package` must drop these
+    // from the assembled release (and therefore from the zip).
+    fs::write(pkg.join("dxcompiler.dll"), b"fake dxcompiler").unwrap();
+    for name in [
+        "dxcompiler.LICENSE-LLVM.txt",
+        "dxcompiler.LICENSE-MIT.txt",
+        "dxcompiler.LICENSE-MS.txt",
+    ] {
+        fs::write(pkg.join(name), b"license").unwrap();
+    }
     // NSH writes its own slim zip beside the app directory; it must not be copied.
     fs::write(root.join("release").join(".nsh-out").join("RE4x SD Enhance.zip"), b"nsh slim zip").unwrap();
 
@@ -148,6 +159,13 @@ fn package_skip_build_assembles_release_and_zip() {
     let stage = root.join("release").join(top);
     assert!(stage.join("RE4x SD Enhance.exe").is_file());
     assert!(!stage.join("RE4x SD Enhance.zip").exists(), "NSH's own zip must not be part of the release");
+    assert!(!stage.join("dxcompiler.dll").exists(), "the unused shader compiler must not be shipped");
+    for name in ["dxcompiler.LICENSE-LLVM.txt", "dxcompiler.LICENSE-MIT.txt", "dxcompiler.LICENSE-MS.txt"] {
+        assert!(!stage.join(name).exists(), "{name} must not be shipped");
+    }
+    // NSH's own output is left intact: only the assembled release drops these.
+    assert!(root.join("release").join(".nsh-out").join("RE4x SD Enhance").join("dxcompiler.dll").is_file());
+    assert!(stdout.contains("剔除本应用不用的 NSH 运行时文件: dxcompiler.dll"), "{stdout}");
     assert_eq!(fs::read(stage.join("tools").join("ffmpeg.exe")).unwrap(), b"ffmpeg bytes");
     assert_eq!(fs::read(stage.join("tools").join("models").join("b.param")).unwrap(), b"param b");
     for doc in ["README.md", "LICENSE", "RELEASE_INFO.txt", "CHANGELOG.md"] {
@@ -186,6 +204,81 @@ fn package_skip_build_assembles_release_and_zip() {
     assert_eq!(names, expected);
     assert!(stdout.contains("13 个文件条目"), "{stdout}");
 
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn package_passes_runner_profile_env_only_to_the_nsh_package() {
+    let root = temp_root("runner-env");
+    make_fake_project(&root);
+    let fake = root.join("fake-nsh.cmd");
+    let log = root.join("fake-nsh.log");
+    // A fake NSH records the runner-profile environment it received and fails,
+    // so `xtask package` stops before assembly. CRLF is required for .cmd files.
+    fs::write(
+        &fake,
+        ["@echo off",
+         "echo PANIC=%CARGO_PROFILE_RUNNER_PANIC%>\"%~dp0fake-nsh.log\"",
+         "echo OPT=%CARGO_PROFILE_RUNNER_OPT_LEVEL%>>\"%~dp0fake-nsh.log\"",
+         "echo ARGS=%*>>\"%~dp0fake-nsh.log\"",
+         "exit /b 1",
+         ""]
+        .join("\r\n"),
+    )
+    .unwrap();
+
+    // check/test run NSH without the runner-profile overrides.
+    let check = Command::new(env!("CARGO_BIN_EXE_xtask"))
+        .arg("--root")
+        .arg(&root)
+        .arg("check")
+        .env("NSH", &fake)
+        .output()
+        .expect("run xtask check");
+    assert!(!check.status.success(), "the fake nsh exits 1");
+    let logged = fs::read_to_string(&log).unwrap_or_default();
+    assert!(logged.contains("ARGS=check app"), "{logged}");
+    assert!(!logged.contains("PANIC=abort"), "check must not get the release profile: {logged}");
+    assert!(!logged.contains("OPT=s"), "check must not get the release profile: {logged}");
+    fs::remove_file(&log).unwrap();
+
+    let out = Command::new(env!("CARGO_BIN_EXE_xtask"))
+        .arg("--root")
+        .arg(&root)
+        .arg("package")
+        .env("NSH", &fake)
+        .output()
+        .expect("run xtask package");
+    assert!(!out.status.success(), "the fake nsh exits 1, so packaging must fail");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let logged = fs::read_to_string(&log).unwrap_or_default();
+    assert!(logged.contains("PANIC=abort"), "{logged}\n{stdout}");
+    assert!(logged.contains("OPT=s"), "{logged}\n{stdout}");
+    assert!(logged.contains("ARGS=package app --target windows --out"), "{logged}");
+    assert!(stdout.contains("CARGO_PROFILE_RUNNER_PANIC=abort"), "{stdout}");
+    assert!(stdout.contains("CARGO_PROFILE_RUNNER_OPT_LEVEL=s"), "{stdout}");
+    let _ = fs::remove_dir_all(&root);
+
+    // --skip-build never starts NSH, so it must not consult the fake one.
+    let root = temp_root("runner-env-skip");
+    make_fake_project(&root);
+    let fake = root.join("fake-nsh.cmd");
+    let log = root.join("fake-nsh.log");
+    fs::write(&fake, "@echo off\r\necho invoked>\"%~dp0fake-nsh.log\"\r\nexit /b 1\r\n").unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_xtask"))
+        .arg("--root")
+        .arg(&root)
+        .args(["package", "--skip-build"])
+        .env("NSH", &fake)
+        .output()
+        .expect("run xtask package --skip-build");
+    assert!(
+        out.status.success(),
+        "stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(!log.exists(), "--skip-build must not invoke NSH");
     let _ = fs::remove_dir_all(&root);
 }
 

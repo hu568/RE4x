@@ -40,7 +40,7 @@ fn known_display_name(name: &str) -> Option<&'static str> {
 /// Known descriptions, mirroring `DESCRIPTIONS` in `server/models.py`.
 fn known_description(name: &str) -> Option<&'static str> {
     match name {
-        "realesr-animevideov3" => Some("Anime video (2x/3x/4x)"),
+        "realesr-animevideov3" => Some("Anime video, 2x/3x/4x"),
         "realesrgan-x4plus" => Some("General image (4x)"),
         "realesrgan-x4plus-anime" => Some("Anime image (recommended, 4x)"),
         "spanv2" => Some("NTIRE2026 Efficient SR (4x)"),
@@ -313,7 +313,7 @@ mod tests {
                 name: "realesr-animevideov3".into(),
                 display_name: "RealESRGAN AnimeVideo v3".into(),
                 max_scale: 4,
-                description: "Anime video (2x/3x/4x)".into(),
+                description: "Anime video, 2x/3x/4x".into(),
             },
             ModelEntry {
                 name: "realesrgan-x4plus".into(),

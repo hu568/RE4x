@@ -165,7 +165,7 @@ export function goPage(next: PageId): void {
   if (page() === next) return;
   page.set(next);
   // Output format follows the task kind: video starts at MP4, images at PNG.
-  outputFormat.set(next === "video" ? "mp4" : "png");
+  outputFormat.set(next === "clip" ? "mp4" : "png");
   dismissInfo();
 }
 

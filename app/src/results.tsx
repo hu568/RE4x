@@ -74,7 +74,7 @@ export function TaskZone() {
               accessibilityLabel="任务进度"
               style={{ width: "100%" }}
               trackStyle={{ height: 4, borderRadius: 2, backgroundColor: palette().trackBg }}
-              indicatorStyle={{ height: 4, borderRadius: 2, backgroundColor: palette().accent }}
+              indicatorStyle={{ height: 4, borderRadius: 2, backgroundColor: palette().progressFill }}
             />
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Text

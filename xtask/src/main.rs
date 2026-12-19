@@ -36,6 +36,31 @@ const NSH_OUT_REL: &str = "release/.nsh-out";
 const RELEASE_PREFIX: &str = "RE4x-SD-Enhance";
 const EMBEDDED_BASELINE: &str = include_str!("../tools-baseline.sha256");
 
+/// 仅从组装好的发行目录中剔除的 NSH 运行时文件（NSH 自己的输出保持不动）。
+///
+/// NSH 0.10.1 对带 Rust UI set 的应用总会保留 `shader` 特性，所以会在 runner
+/// 旁放 DirectX Shader Compiler（dxcompiler.dll，约 22 MB）及其许可证。RE4x 的
+/// TSX 与 Rust 代码都没有挂 Shader / ScreenEffect / 转场 shader；NSH 的 GPU
+/// 渲染器只在第一次挂载 shader 时创建，因此这个 DLL 在本应用里不会被加载。
+/// 不随包分发它（以及只为它存在的许可证文本），可让发行目录和 zip 小约 22 MB。
+/// 如果以后加了任何 shader 用法，必须把这里删掉。
+const UNUSED_NSH_RUNTIME_FILES: [&str; 4] = [
+    "dxcompiler.dll",
+    "dxcompiler.LICENSE-LLVM.txt",
+    "dxcompiler.LICENSE-MIT.txt",
+    "dxcompiler.LICENSE-MS.txt",
+];
+
+/// Cargo 的 `runner` profile 覆盖（经环境变量，Cargo 会读 `CARGO_PROFILE_RUNNER_*`），
+/// 只用于 `xtask package` 调用的 `nsh package`，不影响 debug 检查/测试。
+/// - `panic = "abort"`：省掉 unwind 表与 landing pad，实测 exe −3.36 MB；代价是
+///   native 模块里的 panic 会终止进程，而不是被 NSH 的 catch_unwind 变成 Promise reject。
+/// - `opt-level = "s"`：对未在 NSH 打包清单中单独设 s/z 的 crate 也按体积优化。
+const RUNNER_PROFILE_ENV: [(&str, &str); 2] = [
+    ("CARGO_PROFILE_RUNNER_PANIC", "abort"),
+    ("CARGO_PROFILE_RUNNER_OPT_LEVEL", "s"),
+];
+
 fn print_usage() {
     println!("xtask - RE4x SD Enhance build/release helper");
     println!();
@@ -197,13 +222,29 @@ fn display_command(nsh: &Path, args: &[String]) -> String {
 
 /// Run nsh with inherited stdio and the inherited environment; returns its exit code.
 fn run_nsh(nsh: &Path, root: &Path, args: &[String]) -> Result<i32, String> {
+    run_nsh_with_env(nsh, root, args, &[])
+}
+
+/// Like [`run_nsh`], with extra environment variables set for the child only.
+fn run_nsh_with_env(
+    nsh: &Path,
+    root: &Path,
+    args: &[String],
+    envs: &[(&str, &str)],
+) -> Result<i32, String> {
     println!("[xtask] {}", display_command(nsh, args));
-    let status = Command::new(nsh)
+    let mut command = Command::new(nsh);
+    command
         .args(args)
         .current_dir(root)
         .stdin(Stdio::inherit())
         .stdout(Stdio::inherit())
-        .stderr(Stdio::inherit())
+        .stderr(Stdio::inherit());
+    for (name, value) in envs {
+        command.env(name, value);
+        println!("[xtask] 仅本次构建: {name}={value}");
+    }
+    let status = command
         .status()
         .map_err(|e| format!("无法运行 nsh ({}): {e}", nsh.display()))?;
     status
@@ -778,7 +819,7 @@ fn cmd_package(root: &Path, args: &[String]) -> Result<i32, String> {
             "--out".to_string(),
             nsh_out.display().to_string(),
         ];
-        let code = run_nsh(&nsh, root, &nsh_args)?;
+        let code = run_nsh_with_env(&nsh, root, &nsh_args, &RUNNER_PROFILE_ENV)?;
         if code != 0 {
             eprintln!("[package] nsh package 失败（退出码 {code}），未组装发行包");
             return Ok(code);
@@ -809,6 +850,15 @@ fn cmd_package(root: &Path, args: &[String]) -> Result<i32, String> {
         fs::remove_dir_all(&stage_dir).map_err(|e| format!("清理旧发行目录 {} 失败: {e}", stage_dir.display()))?;
     }
     copy_dir_all(&pkg_dir, &stage_dir)?;
+
+    // Drop the shader compiler NSH carries but RE4x never mounts a shader to need.
+    for name in UNUSED_NSH_RUNTIME_FILES {
+        let path = stage_dir.join(name);
+        if path.is_file() {
+            fs::remove_file(&path).map_err(|e| format!("剔除未使用的 NSH 运行时文件 {} 失败: {e}", path.display()))?;
+            println!("[package] 剔除本应用不用的 NSH 运行时文件: {name}");
+        }
+    }
 
     let stage_tools = stage_dir.join("tools");
     fs::create_dir_all(&stage_tools).map_err(|e| format!("创建 {} 失败: {e}", stage_tools.display()))?;
@@ -1180,5 +1230,16 @@ mod tests {
         assert!(entries.iter().any(|e| e.rel == "tools/ffmpeg.exe"));
         assert!(entries.iter().any(|e| e.rel == "tools/realesrgan-ncnn-vulkan.exe"));
         assert!(entries.iter().any(|e| e.rel == "tools/vcomp140.dll"));
+    }
+
+    #[test]
+    fn runner_profile_env_is_panic_abort_and_size_optimized() {
+        assert_eq!(
+            RUNNER_PROFILE_ENV,
+            [
+                ("CARGO_PROFILE_RUNNER_PANIC", "abort"),
+                ("CARGO_PROFILE_RUNNER_OPT_LEVEL", "s"),
+            ]
+        );
     }
 }

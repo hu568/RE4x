@@ -37,7 +37,7 @@ function onPage(app: App, title: string): boolean {
   return countText(app, title) === 2;
 }
 
-test("boots with the WinUI shell, model, format and ready status", async () => {
+test("boots with the app shell, model, format and ready status", async () => {
   const { app, fake } = await boot();
   expect(app.shows("id:app-root")).toBe(true);
   expect(app.shows("id:nav-panel")).toBe(true);
@@ -89,7 +89,7 @@ test("the four pages switch, and the output format follows the page kind", async
   expect(app.shows("id:dir-input")).toBe(true);
   expect(value(app, "format-input")).toBe("PNG（无损）");
 
-  await app.press("id:nav-video");
+  await app.press("id:nav-clip");
   expect(onPage(app, "视频处理")).toBe(true);
   expect(onPage(app, "目录批量")).toBe(false);
   expect(app.shows("id:video-pick")).toBe(true);
@@ -121,7 +121,7 @@ test("the four pages switch, and the output format follows the page kind", async
   await app.press("id:nav-batch");
   expect(value(app, "format-input")).toBe("PNG（无损）");
   // And switching to video from an image page resets to MP4.
-  await app.press("id:nav-video");
+  await app.press("id:nav-clip");
   expect(value(app, "format-input")).toBe("MP4（H.264 + 原音频）");
   // No submit happened during any of this.
   expect(fake.callCount("submitSingle") + fake.callCount("submitFiles") + fake.callCount("submitDirectory") + fake.callCount("submitVideo")).toBe(0);
@@ -164,7 +164,7 @@ test("shared settings survive page switches; the model is picked from the combob
   expect(value(app, "dim-width")).toBe("800");
   expect(app.shows("id:crop-switch")).toBe(true);
   expect(app.shows("id:mix-slider")).toBe(true);
-  await app.press("id:nav-video");
+  await app.press("id:nav-clip");
   expect(value(app, "model-input")).toBe("SPANV2（高效细节增强）");
   expect(value(app, "dim-height")).toBe("600");
   expect(value(app, "second-model-input")).toBe("R-ESRGAN 4x+");
@@ -212,7 +212,7 @@ test("validation warnings: nothing selected on each page shows a closable InfoBa
   expect(showsText(app, "请输入输入目录")).toBe(true);
   expect(fake.callCount("submitDirectory")).toBe(0);
 
-  await app.press("id:nav-video");
+  await app.press("id:nav-clip");
   await app.press("id:submit-btn");
   expect(showsText(app, "请先选择视频")).toBe(true);
   expect(fake.callCount("submitVideo")).toBe(0);
@@ -591,7 +591,7 @@ test("video uses its own slot (never the single-image slot) and submits MP4", as
   await app.press("id:single-pick");
   expect(showsText(app, "cat.png")).toBe(true);
 
-  await app.press("id:nav-video");
+  await app.press("id:nav-clip");
   // The video slot is still empty even though a single image was chosen.
   expect(showsText(app, "点击选择，或将视频拖拽到此处…")).toBe(true);
   expect(showsText(app, "cat.png")).toBe(false);
@@ -616,7 +616,7 @@ test("video uses its own slot (never the single-image slot) and submits MP4", as
   await app.press("id:nav-single");
   expect(showsText(app, "cat.png")).toBe(true);
   expect(showsText(app, "clip.mp4")).toBe(false);
-  await app.press("id:nav-video");
+  await app.press("id:nav-clip");
   expect(showsText(app, "clip.mp4")).toBe(true);
   await app.press("id:nav-single");
   fake.opts.taskQueue = [snapshot("single02", { status: "succeeded", stage: "done", progress: 100, results: [result("cat_4x.png")] })];

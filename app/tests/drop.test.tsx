@@ -125,7 +125,7 @@ test("video page: only videos are accepted; the single-image slot is untouched",
   await app.dropFiles("id:single-pick", ["file:///C:/pics/cat.png"]);
   expect(has(app, "cat.png")).toBe(true);
 
-  await app.press("id:nav-video");
+  await app.press("id:nav-clip");
   // Image files dropped on the video page are refused, with the video list in the text.
   await app.dropFiles("id:video-pick", ["file:///C:/pics/cat.png"]);
   expect(app.shows("id:infobar")).toBe(true);
@@ -142,7 +142,7 @@ test("video page: only videos are accepted; the single-image slot is untouched",
   expect(has(app, "cat.png")).toBe(true);
   expect(app.shows("id:single-name")).toBe(true);
   expect(has(app, "clip one.mp4")).toBe(false);
-  await app.press("id:nav-video");
+  await app.press("id:nav-clip");
   expect(has(app, "clip one.mp4")).toBe(true);
 });
 
@@ -177,7 +177,7 @@ test("the drag & drop extension lists and warning texts come from AppInfo (not h
   expect(has(app, "cat.png")).toBe(true);
 
   // An .mp4 is not the backend's video extension: refused with the .mkv-only hint.
-  await app.press("id:nav-video");
+  await app.press("id:nav-clip");
   await app.dropFiles("id:video-pick", ["file:///C:/videos/clip.mp4"]);
   expect(has(app, "请拖入视频文件（mkv）")).toBe(true);
   expect(has(app, "clip.mp4")).toBe(false);
@@ -208,7 +208,7 @@ test("pickers: a cancelled dialog changes nothing; pick errors surface in an Inf
   expect(has(app, "文件对话框不可用")).toBe(true);
 
   // Cancelled video picker (null) leaves the video slot empty and reports nothing.
-  await app.press("id:nav-video");
+  await app.press("id:nav-clip");
   fake.opts.pickVideoQueue = [null];
   await app.press("id:video-pick");
   expect(app.shows("id:video-name")).toBe(false);

@@ -250,7 +250,7 @@ test("Clear cache: any time it is allowed the backend is called even while a tas
 test("theme: the switch follows the system appearance by default", async () => {
   const { app, fake } = await boot();
   const rootBg = (a: App): string | undefined => (a.viewStyle("id:app-root") as { backgroundColor?: string } | null)?.backgroundColor;
-  expect(rootBg(app)).toBe("#f3f3f3ff");
+  expect(rootBg(app)).toBe("#e1e6eaff");
   expect(app.accessibility("id:theme-switch")?.checked).toBe("false");
   // No stored preference → nothing written yet.
   expect(app.storage()["re4x-theme"]).toBeUndefined();
@@ -258,21 +258,21 @@ test("theme: the switch follows the system appearance by default", async () => {
 
   // The dark-mode switch sets the appearance at once and persists the choice.
   await app.press("id:theme-switch");
-  expect(rootBg(app)).toBe("#202020ff");
+  expect(rootBg(app)).toBe("#23272aff");
   expect(app.accessibility("id:theme-switch")?.checked).toBe("true");
   expect(app.storage()["re4x-theme"]).toBe("dark");
 
   // Other palette-coloured surfaces follow (the nav panel and the page title).
   const navBg = (app.viewStyle("id:nav-panel") as { backgroundColor?: string } | null)?.backgroundColor;
-  expect(navBg).toBe("#1b1b1dff");
+  expect(navBg).toBe("#1c1f21ff");
   expect(app.spanStyle("text:放大设置").color).toBe("#ffffffff");
 
   // Back to light.
   await app.press("id:theme-switch");
-  expect(rootBg(app)).toBe("#f3f3f3ff");
+  expect(rootBg(app)).toBe("#e1e6eaff");
   expect(app.accessibility("id:theme-switch")?.checked).toBe("false");
   expect(app.storage()["re4x-theme"]).toBe("light");
-  expect(app.spanStyle("text:放大设置").color).toBe("#000000e3");
+  expect(app.spanStyle("text:放大设置").color).toBe("#16191cff");
 });
 
 test("theme: a stored preference is restored at startup", async () => {
@@ -280,23 +280,23 @@ test("theme: a stored preference is restored at startup", async () => {
 
   // System light + stored dark → dark.
   const dark = await boot(undefined, { storage: { "re4x-theme": "dark" }, colorScheme: "light" });
-  expect(rootBg(dark.app)).toBe("#202020ff");
+  expect(rootBg(dark.app)).toBe("#23272aff");
   expect(dark.app.accessibility("id:theme-switch")?.checked).toBe("true");
   // The stored value is left as it was.
   expect(dark.app.storage()["re4x-theme"]).toBe("dark");
 
   // System dark + no stored value → follow the system (dark), and toggling persists.
   const systemDark = await boot(undefined, { colorScheme: "dark" });
-  expect(rootBg(systemDark.app)).toBe("#202020ff");
+  expect(rootBg(systemDark.app)).toBe("#23272aff");
   expect(systemDark.app.accessibility("id:theme-switch")?.checked).toBe("true");
   expect(systemDark.app.storage()["re4x-theme"]).toBeUndefined();
   await systemDark.app.press("id:theme-switch");
-  expect(rootBg(systemDark.app)).toBe("#f3f3f3ff");
+  expect(rootBg(systemDark.app)).toBe("#e1e6eaff");
   expect(systemDark.app.storage()["re4x-theme"]).toBe("light");
 
   // System dark + stored light → light.
   const light = await boot(undefined, { storage: { "re4x-theme": "light" }, colorScheme: "dark" });
-  expect(rootBg(light.app)).toBe("#f3f3f3ff");
+  expect(rootBg(light.app)).toBe("#e1e6eaff");
   expect(light.app.accessibility("id:theme-switch")?.checked).toBe("false");
   expect(light.app.storage()["re4x-theme"]).toBe("light");
 });

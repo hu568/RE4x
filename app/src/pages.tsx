@@ -53,7 +53,7 @@ export function SingleSource() {
           void pickSingleImage();
         }}
         style={pickCardStyle(singleFile() !== null)}
-        hoverStyle={{ borderColor: palette().accent, backgroundColor: palette().hover }}
+        hoverStyle={{ borderColor: palette().accentBorder, backgroundColor: palette().hover }}
         activeStyle={{ opacity: 0.86 }}
       >
         <If
@@ -107,7 +107,7 @@ export function BatchSource() {
           void pickBatchImages();
         }}
         style={pickCardStyle(batchFiles().length > 0)}
-        hoverStyle={{ borderColor: palette().accent, backgroundColor: palette().hover }}
+        hoverStyle={{ borderColor: palette().accentBorder, backgroundColor: palette().hover }}
         activeStyle={{ opacity: 0.86 }}
       >
         <Text style={hintStyle()}>点击选择多张图片（可多选），或直接拖拽图片到此处…</Text>
@@ -249,7 +249,7 @@ export function DirSource() {
 }
 
 /** 视频处理: its own slot, independent from the single-image slot. */
-export function VideoSource() {
+export function ClipSource() {
   return (
     <View style={{ gap: 10 }}>
       <SectionTitle title="选择视频" />
@@ -261,7 +261,7 @@ export function VideoSource() {
           void pickVideoFile();
         }}
         style={pickCardStyle(videoFile() !== null)}
-        hoverStyle={{ borderColor: palette().accent, backgroundColor: palette().hover }}
+        hoverStyle={{ borderColor: palette().accentBorder, backgroundColor: palette().hover }}
         activeStyle={{ opacity: 0.86 }}
       >
         <If

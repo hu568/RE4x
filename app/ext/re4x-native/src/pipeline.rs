@@ -250,7 +250,10 @@ fn upscale_to_output(
     }
 
     if dim_mode {
-        let plan = dim_plan.expect("dimension plan");
+        let Some(plan) = dim_plan else {
+            cleanup_file(&staged);
+            return Err("internal error: dimension plan missing".to_string());
+        };
         window.at(Stage::Resizing, 0.82, None, None, report);
         let adjusted = if parsed.crop {
             // cover: staged already fills the target box -> center-crop the overflow.

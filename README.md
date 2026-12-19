@@ -170,20 +170,122 @@ cargo run --manifest-path xtask/Cargo.toml -- version 3.1.0       # 写 version�
 cargo run --manifest-path xtask/Cargo.toml -- version --build 7   # 只设 build（也可 version 3.1.0 --build 7）
 ```
 
-- **版本唯一真源**是 `app/nsh.json` 的 `version`（Rust 经 build.rs 读入为 `RE4X_VERSION`；界面的「关于」与侧栏版本从 `AppInfo.version` 读取）。`xtask version` 原地改写 `version` / `build` 字段并保留文件其余内容与格式；校验三段式数字 `X.Y.Z`。设 version 时 `build` 自增，`--build N` 可显式指定。
-- **`xtask package`**：读取版本 → 清空并运行 `nsh package app --target windows --out release/.nsh-out` → 把 NSH 应用目录（`RE4x SD Enhance.exe` + `nsh/`）放到 `release/RE4x-SD-Enhance-v<version>/` 根 → 原样复制 `tools/ffmpeg.exe`、`tools/realesrgan-ncnn-vulkan.exe`、`tools/vcomp140.dll`、`tools/models/` 以及 `README.md`、`LICENSE`、`RELEASE_INFO.txt`、`CHANGELOG.md` → 用 zip crate（deflate）写成 `release/RE4x-SD-Enhance-v<version>.zip`，所有条目位于顶层 `RE4x-SD-Enhance-v<version>/` 下。**不使用 NSH 自己生成的精简 zip 或安装器**。
-- **完整性校验**：读取 `PLAN/tools-baseline.sha256`（若缺失则用内置的 `xtask/tools-baseline.sha256`；两者都在且不一致时以 PLAN 为准并警告，提醒同步内置基线）。源 `tools/` 与发行目录 `tools/` 中的每个工具/模型文件都核对 sha256，缺失或不一致立即失败；随后打印各文件大小与 sha256、总大小、zip 大小与 sha256，并回读 zip 核对条目名与组装目录一一对应。`--skip-build` 复用 `release/.nsh-out/` 中已有的 NSH 输出（不重新构建）。
-- **`xtask smoke`（干净解压冒烟）**：把发行 zip 解压到系统临时目录下的全新文件夹（校验条目路径不得含反斜杠、盘符/冒号、空段、`.`、`..`，且只有一个顶层目录），以 `PATH=C:\Windows\System32;C:\Windows`（不含 Python/Node）并移除 `RE4X_HOME`/`RE4X_ROOT` 的环境启动 `RE4x-SD-Enhance-v<version>/RE4x SD Enhance.exe`；默认观察 4 秒（`--wait <秒>` 可调 1–120），确认进程未提前退出、`netstat` 中没有该 pid 的 LISTENING TCP 端口、报告是否已生成 `logs/sd-enhance.log`，随后结束进程并删除临时目录（`--keep` 保留解压现场；`--zip <路径>` 指定其他 zip）。退出码 0 表示通过。
-- **nsh 定位**：环境变量 `NSH` → `%LOCALAPPDATA%\nsh\bin\nsh.exe` → `PATH`；继承环境，输出直通终端，失败时以子进程退出码退出。
-- **仓库根**：`--root <dir>` 或 `RE4X_ROOT`（默认按 xtask 的编译时位置 / 当前目录上溯找到含 `app/nsh.json` 的目录）。
+> 为了少打字，下文把在仓库根目录执行 `cargo run --manifest-path xtask/Cargo.toml -- <命令>` 简写成 `xtask <命令>`。
+
+#### 版本号：只改 `app/nsh.json`
+
+`app/nsh.json` 的 `version` 和 `build` 是版本号的唯一真源，程序里其他地方不写死版本号。
+
+- Rust 侧 `build.rs` 在编译时读取 `version`，生成 `RE4X_VERSION`。
+- 界面「关于」和侧栏显示的版本来自 `AppInfo.version`。
+- 改版本用 `xtask version`，只接受 `X.Y.Z` 三段数字，每段最多 6 位。它只替换 `app/nsh.json` 顶层的 `version`、`build` 字段，其余内容和格式保持不变：
+
+| 命令 | 作用 |
+| --- | --- |
+| `xtask version` | 打印当前版本，不改文件 |
+| `xtask version 3.1.0` | 把 `version` 改成 `3.1.0`，`build` 自动加 1 |
+| `xtask version --build 7` | 只把 `build` 改成 7 |
+| `xtask version 3.1.0 --build 7` | 两者都指定 |
+
+`xtask version` 只管 `app/nsh.json`。`CHANGELOG.md`、按模板写的发行说明和 `RELEASE_INFO.txt` 的版本行，按下面「发版流程」手动同步。
+
+#### `xtask package`：生成发行目录和 zip
+
+一条命令完成构建、组装和打包。产物是 `release/RE4x-SD-Enhance-v<version>/` 目录和同名 `.zip`，版本取自 `app/nsh.json`。
+
+1. **构建应用。**
+   - 读 `app/nsh.json` 的 `name` 和 `version`，删掉旧的 `release/.nsh-out/`，运行 `nsh package app --target windows --out release/.nsh-out`。NSH 会在里面生成 `<name>/` 应用目录（含 `.exe` 和 `nsh/`）。NSH 自己顺带生成的精简 zip、`.iss` 和安装器一律不用。
+   - 只为这次 `nsh package` 子进程设置两个 Cargo 环境变量（覆盖 `runner` profile），让 release 构建出的 runner（最终运行的 exe）更小。终端会打印 `[xtask] 仅本次构建: ...`：
+     - `CARGO_PROFILE_RUNNER_PANIC=abort`：panic 时直接终止，省掉 unwind 表和 landing pad。
+     - `CARGO_PROFILE_RUNNER_OPT_LEVEL=s`：优先按体积优化。
+   - 代价：native Rust 模块里发生 panic 时会直接终止进程，而不再被 NSH 的 `catch_unwind` 变成 Promise 拒绝。`xtask check` / `test`（debug 构建）不受影响；构建失败时照旧返回 NSH 的退出码（见本节末尾「出错时」）。
+
+2. **校验源 `tools/`。**
+   - sha256 是文件内容的指纹：内容哪怕只改一个字节，算出的值也不一样。基线文件 `tools-baseline.sha256` 记录了每个官方工具和模型应有的 sha256。
+   - 组装前按基线逐个重算仓库 `tools/` 里的文件。缺失或哈希对不上就立即失败，不会把被改坏或漏掉的工具打进包里。
+   - 基线优先读 `PLAN/tools-baseline.sha256`；没有这个文件时，用编进 xtask 的 `xtask/tools-baseline.sha256`。
+   - 两份都有但不一致时，以 PLAN 为准并警告，这时请同步更新 `xtask/tools-baseline.sha256`。
+   - 确实要升级工具时，先改好 `tools/`、同步两份基线再打包，不要绕过校验。
+
+3. **组装发行目录。** 清空旧发行目录，然后复制：
+   - NSH 应用目录（`RE4x SD Enhance.exe`、`nsh/` 等）放到发行目录根下。
+   - 工具只复制固定的 3 个文件：`ffmpeg.exe`、`realesrgan-ncnn-vulkan.exe`、`vcomp140.dll` → 发行目录的 `tools/`；再把整个 `tools/models/` 原样复制过去。
+   - 只有 `tools/models/` 下基线之外的文件（例如自己加的模型）会被顺带复制并打印 `note`，它们不在基线校验范围。`tools/` 下其他额外文件不会复制。
+   - `README.md`、`LICENSE`、`RELEASE_INFO.txt` 放到发行目录根下；`CHANGELOG.md` 存在也复制。
+
+4. **剔除不用的 NSH 运行时文件。** 组装后，从发行目录删掉 NSH 总会随带的 `dxcompiler.dll` 和 3 个 `dxcompiler.LICENSE-*.txt`：
+   - 为什么用不到：NSH 0.10.1 对带 Rust UI set 的 runner 总会保留 shader 特性，所以 exe 旁会带上 DirectX Shader Compiler（`dxcompiler.dll`，约 22 MB）及许可证。RE4x 没有挂任何 Shader、ScreenEffect 或转场 shader，运行时不会创建 GPU 渲染器，因此用不到这个 DLL。
+   - 只从组装好的发行目录和随后的 zip 里删。NSH 自己的 `release/.nsh-out/` 输出保持原样，不删。终端会打印 `[package] 剔除本应用不用的 NSH 运行时文件: dxcompiler.dll`（3 个许可证同理）。
+   - **以后只要加了任何 shader 用法，就必须撤销这一步**：把对应文件从 xtask 的 `UNUSED_NSH_RUNTIME_FILES` 列表里去掉，否则程序会缺文件。
+
+5. **核对组装结果。** 再按基线核对一遍发行目录里的 `tools/`。`RELEASE_INFO.txt` 没提到 `v<version>` 时只会警告，记得手动改。
+
+6. **出清单、写 zip、回读校验。**
+   - 终端列出非 `nsh/` 文件的大小和 sha256、`nsh/` 的汇总，以及总文件数和字节数。
+   - 用 zip crate（deflate）写出 `release/RE4x-SD-Enhance-v<version>.zip`，所有条目都在顶层目录 `RE4x-SD-Enhance-v<version>/` 下。
+   - 写完重新打开 zip，核对条目与组装目录一一对应，路径不能有反斜杠、空路径段、`.` 或 `..`。
+   - 最后打印 zip 的大小和 sha256。
+
+7. **只想重新组装时用 `xtask package --skip-build`。**
+   - 不调用 NSH、不清空 `release/.nsh-out/`，直接复用上次构建的应用目录；其后的基线校验、组装、剔除、写 zip 和回读照常做。适合只改文档时重打 zip。
+   - 版本检查读的是 `<NSH 应用目录>/nsh/app.json`，例如 `release/.nsh-out/RE4x SD Enhance/nsh/app.json`。这里和 `app/nsh.json` 的版本对不上时会警告可能复用了旧构建；代码改过就不要用 `--skip-build`。
+   - `release/.nsh-out/` 或其中的 NSH 应用目录不存在时会报错，提示你先完整跑一次 `xtask package`。
+
+出错时：`nsh package` 失败，xtask 会把 NSH 的退出码原样返回，不会继续组装；xtask 自己的错误（哈希不符、缺文件、zip 校验失败等）会打印 `xtask: error: ...`，退出码为 1。`release/` 已在 `.gitignore` 里，不用提交。
+
+#### `xtask smoke`：解压 zip，在干净环境里直接启动
+
+打包成功不等于包能跑。`xtask smoke` 模拟用户第一次运行：把 zip 解压到一个全新的临时目录，只用系统环境直接启动 exe，观察它会不会马上退出、会不会占端口。默认检查刚打出的 `release/RE4x-SD-Enhance-v<version>.zip`。
+
+1. **解压到临时目录。** 目标是 `%TEMP%\re4x-smoke-<pid>-<...>/`。解压时逐个校验条目路径：不能有反斜杠、盘符或冒号、空路径段、`.`、`..`，且只能有一个顶层目录。不合规直接失败。
+2. **启动 exe。**
+   - 在解压出的顶层目录找 `<AppName>.exe`（`AppName` 取 `app/nsh.json` 的 `name`）。找不到同名 exe 时，如果根目录下只有一个 `.exe`，就用它；没有或有多个都算失败。
+   - 工作目录设为解压根。
+   - 子进程 `PATH` 只有 `%SystemRoot%\System32;%SystemRoot%`（不含 Python/Node）。同时移除开发用的环境变量 `RE4X_HOME`、`RE4X_ROOT`。
+3. **观察。**
+   - 默认观察 4 秒（`--wait <秒>` 可改，范围 1–120）。进程在观察期内提前退出即失败。
+   - 之后用 `netstat -ano -p tcp` 检查：没有这个 pid 的 `LISTENING` 端口才算通过。
+   - 报告 `logs/sd-enhance.log` 有没有生成；日志只报告，不是判定条件。
+4. **收尾与结果。**
+   - 结束测试进程并删临时目录。`--keep` 保留解压现场（排查用）；`--zip <zip>` 换一个 zip 测。
+   - 打印 `[smoke] PASS` 且退出码为 0 表示通过。它只覆盖「干净环境能启动、存活、不监听端口」，不代替人工试用功能。
+
+#### xtask 去哪儿找 nsh、从哪儿找仓库根
+
+- **nsh 在哪。** `xtask check`、`test`、`package` 要调用 NSH 0.10.1，按顺序找：
+  - 环境变量 `NSH`（填 `nsh.exe` 的完整路径）；
+  - `%LOCALAPPDATA%\nsh\bin\nsh.exe`；
+  - `PATH`。
+
+  `NSH` 为空串时当作没设；指向不存在的文件会直接报错，不再往后找。找到后，xtask 继承当前环境、输出直通终端，并把 NSH 的退出码传回来。
+
+- **仓库根在哪。** 判断标准是目录下有 `app/nsh.json`。按顺序找：
+  - 写在子命令前的全局选项 `--root <目录>`（如 `xtask --root D:\RE4x package`）；
+  - 环境变量 `RE4X_ROOT`（空串当作没设）；
+  - xtask 编译时所在的仓库；
+  - 从当前目录逐级往上；
+  - 从 xtask 可执行文件所在目录逐级往上。
+
+  前两项由你指定，目录里没有 `app/nsh.json` 就直接报错。平常在仓库根目录执行，不用设。
 
 ### 发版流程
 
-1. 更新 `CHANGELOG.md`；按 [release-template.md](release-template.md) 写发行说明（替换占位符，保留固定三小节「新特性 / 使用方法 / 许可」）。
-2. `cargo run --manifest-path xtask/Cargo.toml -- version X.Y.Z`（同时 bump build）；核对 `RELEASE_INFO.txt` 的版本行。
-3. `xtask check`、`xtask test`（已包含 `re4x-native` 的 cargo 测试与 TSX 无头 UI 测试；也可单独 `cargo test --manifest-path app/ext/re4x-native/Cargo.toml --no-fail-fast`）。
-4. `xtask package` → 检查 `release/RE4x-SD-Enhance-vX.Y.Z.zip` 的大小/哈希 → `cargo run --manifest-path xtask/Cargo.toml -- smoke`（解压干净目录、直接启动 exe、确认存活且不监听端口后自动结束）→ 再人工冒烟四种模式/双模型/尺寸/真实对话框。
-5. 提交、打 tag `vX.Y.Z`、推送，并用 `release/RE4x-SD-Enhance-vX.Y.Z.zip` 创建 GitHub Release（说明用 `release-template.md` 的模板）。
+以下命令都在仓库根目录执行（`xtask <命令>` 的简写同上一节）。
+
+1. **写更新说明。** 在 `CHANGELOG.md` 顶部加上 `X.Y.Z` 小节。按 [release-template.md](release-template.md) 写 `release/vX.Y.Z-notes.md`：复制模板正文，替换占位符 `{{TAG}}`、`{{PREV_TAG}}`、`{{FIXES}}`，固定三小节「新特性 / 使用方法 / 许可」原样保留。`release/` 不进 git，这份 notes 只给 Release 用。
+2. **定版本号。** 运行 `xtask version X.Y.Z`（`build` 会自动加 1）。再运行 `xtask version`，确认输出是 `X.Y.Z`。把 `RELEASE_INFO.txt` 的版本行和目录结构改成与实际发行包一致。
+3. **检查、测试。**
+   - 运行 `xtask check`：Rust 编译检查和 TSX 类型检查。
+   - 运行 `xtask test`：先跑 `re4x-native` 的 `cargo test`（纯逻辑单元测试 + 真实引擎/ffmpeg 集成测试），再跑 TSX 无头 UI 测试（不开窗口，用假后端驱动界面）。
+   - 有失败先修，不过关不要打包。Rust 测试也可单独运行：`cargo test --manifest-path app/ext/re4x-native/Cargo.toml --no-fail-fast`。
+4. **打包。** 运行 `xtask package`。开头的 `[xtask] 仅本次构建: ...` 和中间的 `[package] 剔除本应用不用的 NSH 运行时文件: ...` 都是正常输出。源 tools 与发行目录 tools 的基线校验都通过、最后打印 `[package] 完成: ...` 即成功。确认 `release/RE4x-SD-Enhance-vX.Y.Z/` 和同名 `.zip` 都在，记下终端输出的 zip 大小和 sha256。
+5. **自动冒烟。** 运行 `xtask smoke`。看到 `[smoke] PASS`、退出码 0 即通过；需要多等几秒用 `xtask smoke --wait 10`。失败时加 `--keep` 再跑一遍，可保留现场。
+6. **人工冒烟。** 解压新 zip，在真实的 Windows 桌面上试：单张图片、批量、目录批量、视频四种模式，双模型混合、尺寸模式，以及真实的文件选择/另存对话框。
+7. **提交并发布。** 提交改动，打 tag `vX.Y.Z` 并推送（tag 也要推）。然后用 zip 和 notes 创建 GitHub Release：
+
+   ```powershell
+   gh release create vX.Y.Z release/RE4x-SD-Enhance-vX.Y.Z.zip --repo hu568/RE4x --title "RE4x SD Enhance vX.Y.Z" --notes-file release/vX.Y.Z-notes.md
+   ```
 
 ## 许可
 
