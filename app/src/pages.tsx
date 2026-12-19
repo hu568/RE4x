@@ -1,6 +1,6 @@
 // The four source-selection panels. They read and write the shared signals in
 // store.ts, so whatever is picked stays when the user switches pages.
-import { Image, Text, View } from "nsh";
+import { Image, Text, View, signal } from "nsh";
 import type { InputStyle, TextStyle, ViewStyle } from "nsh";
 import { Input } from "nsh/base";
 import { basename } from "./format";
@@ -42,6 +42,7 @@ function hintStyle(): TextStyle {
 
 /** 单张图片: click or drop an image. Shows an NSH Image preview + file name. */
 export function SingleSource() {
+  const previewFailedFor = signal<string | null>(null);
   return (
     <View style={{ gap: 10 }}>
       <SectionTitle title="选择图片" />
@@ -63,10 +64,20 @@ export function SingleSource() {
           {(file) => (
             <View style={{ alignItems: "center", gap: 8 }}>
               <Image
+                testID="single-preview"
                 src={file()}
                 accessibilityLabel="图片预览"
-                style={{ height: 200, maxWidth: 480, borderRadius: 4, objectFit: "contain" }}
+                onLoadStart={() => previewFailedFor.set(null)}
+                onError={() => previewFailedFor.set(file())}
+                style={{ width: 480, height: 200, borderRadius: 4, objectFit: "contain" }}
               />
+              <If when={previewFailedFor() === file()}>
+                {() => (
+                  <Text testID="single-preview-error" style={hintStyle()}>
+                    图片预览加载失败，请确认文件仍可读取。
+                  </Text>
+                )}
+              </If>
               <Text testID="single-name" style={{ color: palette().text, fontSize: 13, lineHeight: 20 }}>
                 {basename(file())}
               </Text>

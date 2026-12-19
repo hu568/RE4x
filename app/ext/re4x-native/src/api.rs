@@ -602,7 +602,7 @@ impl Re4x {
             .map_err(|error| format!("打开结果失败：{error}"))?
     }
 
-    /// Reveal a result file selected in Explorer.
+    /// Open the folder containing a result (or the result folder itself).
     pub async fn reveal_result(path: String) -> Result<(), String> {
         blocking(move || system::reveal_path(Path::new(&path)))
             .await

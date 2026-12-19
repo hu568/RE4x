@@ -239,7 +239,7 @@ fn package_passes_runner_profile_env_only_to_the_nsh_package() {
     let logged = fs::read_to_string(&log).unwrap_or_default();
     assert!(logged.contains("ARGS=check app"), "{logged}");
     assert!(!logged.contains("PANIC=abort"), "check must not get the release profile: {logged}");
-    assert!(!logged.contains("OPT=s"), "check must not get the release profile: {logged}");
+    assert!(!logged.contains("OPT=z"), "check must not get the release profile: {logged}");
     fs::remove_file(&log).unwrap();
 
     let out = Command::new(env!("CARGO_BIN_EXE_xtask"))
@@ -253,10 +253,10 @@ fn package_passes_runner_profile_env_only_to_the_nsh_package() {
     let stdout = String::from_utf8_lossy(&out.stdout);
     let logged = fs::read_to_string(&log).unwrap_or_default();
     assert!(logged.contains("PANIC=abort"), "{logged}\n{stdout}");
-    assert!(logged.contains("OPT=s"), "{logged}\n{stdout}");
+    assert!(logged.contains("OPT=z"), "{logged}\n{stdout}");
     assert!(logged.contains("ARGS=package app --target windows --out"), "{logged}");
     assert!(stdout.contains("CARGO_PROFILE_RUNNER_PANIC=abort"), "{stdout}");
-    assert!(stdout.contains("CARGO_PROFILE_RUNNER_OPT_LEVEL=s"), "{stdout}");
+    assert!(stdout.contains("CARGO_PROFILE_RUNNER_OPT_LEVEL=z"), "{stdout}");
     let _ = fs::remove_dir_all(&root);
 
     // --skip-build never starts NSH, so it must not consult the fake one.
@@ -344,6 +344,12 @@ fn unknown_subcommand_and_bad_package_flag_fail() {
     let out = run(&root, &["package", "--wat"]);
     assert!(!out.status.success());
     assert!(String::from_utf8_lossy(&out.stderr).contains("未知的 package 参数"));
+    let out = run(&root, &["package", "--extreme", "--skip-build"]);
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("不能与 --skip-build 同用"));
+    let out = run(&root, &["package", "--upx"]);
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("需要一个 upx.exe 路径"));
     let _ = fs::remove_dir_all(&root);
 }
 

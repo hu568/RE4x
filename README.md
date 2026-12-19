@@ -197,7 +197,7 @@ cargo run --manifest-path xtask/Cargo.toml -- version --build 7   # 只设 build
    - 读 `app/nsh.json` 的 `name` 和 `version`，删掉旧的 `release/.nsh-out/`，运行 `nsh package app --target windows --out release/.nsh-out`。NSH 会在里面生成 `<name>/` 应用目录（含 `.exe` 和 `nsh/`）。NSH 自己顺带生成的精简 zip、`.iss` 和安装器一律不用。
    - 只为这次 `nsh package` 子进程设置两个 Cargo 环境变量（覆盖 `runner` profile），让 release 构建出的 runner（最终运行的 exe）更小。终端会打印 `[xtask] 仅本次构建: ...`：
      - `CARGO_PROFILE_RUNNER_PANIC=abort`：panic 时直接终止，省掉 unwind 表和 landing pad。
-     - `CARGO_PROFILE_RUNNER_OPT_LEVEL=s`：优先按体积优化。
+     - `CARGO_PROFILE_RUNNER_OPT_LEVEL=z`：优先压缩机器码；比 `s` 更慢，但同源码实测把 exe 从 19,366,912 B 降到 17,226,240 B。
    - 代价：native Rust 模块里发生 panic 时会直接终止进程，而不再被 NSH 的 `catch_unwind` 变成 Promise 拒绝。`xtask check` / `test`（debug 构建）不受影响；构建失败时照旧返回 NSH 的退出码（见本节末尾「出错时」）。
 
 2. **校验源 `tools/`。**
@@ -230,6 +230,17 @@ cargo run --manifest-path xtask/Cargo.toml -- version --build 7   # 只设 build
    - 不调用 NSH、不清空 `release/.nsh-out/`，直接复用上次构建的应用目录；其后的基线校验、组装、剔除、写 zip 和回读照常做。适合只改文档时重打 zip。
    - 版本检查读的是 `<NSH 应用目录>/nsh/app.json`，例如 `release/.nsh-out/RE4x SD Enhance/nsh/app.json`。这里和 `app/nsh.json` 的版本对不上时会警告可能复用了旧构建；代码改过就不要用 `--skip-build`。
    - `release/.nsh-out/` 或其中的 NSH 应用目录不存在时会报错，提示你先完整跑一次 `xtask package`。
+
+8. **可选：把主 exe 压到当前极限（Windows）。** 普通 `xtask package` 保持完整 NSH 自动裁剪；需要发布单文件极限尺寸时显式加选项：
+
+   ```powershell
+   cargo run --manifest-path xtask/Cargo.toml -- package --extreme --upx "<upx.exe 的完整路径>"
+   ```
+
+   - `--extreme` 用已固定的 NSH 0.10.1 生成工作区再编一个只含 `js,webp` 的本地 runner。它去掉本应用不用的 `net/svg/shader`（不联网、不接受 SVG、没有 Shader 视图），保留 WebP 预览；从 NSH 原始打包 exe 复制图标、版本和清单资源。若以后加入远程图片、`fetch`、SVG 图片或 Shader，必须同步恢复 `EXTREME_RUNNER_FEATURES` 并重验。它与 `--skip-build` 互斥。
+   - `--upx` 接受本机已核验的 UPX 可执行文件路径且可单独使用。先对暂存的 exe 执行 `--ultra-brute --lzma --compress-icons=2`，用 `upx -t` 自检且确认变小后才原子替换；失败保留原 exe。UPX 5.3.1 实测把带资源的精简 runner 10,626,048 B 压到 3,987,968 B（约 3.80 MiB）。必须保留首组图标：`--compress-icons=3` 会让资源管理器丢失应用图标（虽然窗口仍从 `nsh/icon.ico` 显示图标）；发布前应从最终 zip 解出的 exe 核验内嵌图标像素。压缩会增加启动解压内存，也可能触发杀软误报；压缩后要做真机验收。下载或用其他版本 UPX 前先确认来源与摘要。
+
+   压缩只改主 exe，不改 `tools/` 或模型。`xtask smoke` 验证进程存活、无监听端口；体验验收还必须覆盖真实图片/视频任务、对话框和关闭清理。
 
 出错时：`nsh package` 失败，xtask 会把 NSH 的退出码原样返回，不会继续组装；xtask 自己的错误（哈希不符、缺文件、zip 校验失败等）会打印 `xtask: error: ...`，退出码为 1。`release/` 已在 `.gitignore` 里，不用提交。
 

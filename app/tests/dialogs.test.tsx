@@ -272,7 +272,7 @@ test("theme: the switch follows the system appearance by default", async () => {
   expect(rootBg(app)).toBe("#e1e6eaff");
   expect(app.accessibility("id:theme-switch")?.checked).toBe("false");
   expect(app.storage()["re4x-theme"]).toBe("light");
-  expect(app.spanStyle("text:放大设置").color).toBe("#16191cff");
+  expect(app.spanStyle("text:放大设置").color).toBe("#374049ff");
 });
 
 test("theme: a stored preference is restored at startup", async () => {

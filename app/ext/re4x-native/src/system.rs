@@ -1,18 +1,15 @@
 //! Windows shell integration and startup self-check.
 //!
-//! Opening results uses ShellExecuteW (the default handler, no console),
-//! revealing selects the item in Explorer, and saving copies a result to the
-//! complete destination path chosen in the native save dialog. All failures
-//! come back as readable Chinese Err strings for the InfoBar.
+//! Opening results and their containing folders uses ShellExecuteW (the
+//! default handler, no console), and saving copies a result to the complete
+//! destination path chosen in the native save dialog. All failures come back
+//! as readable Chinese Err strings for the InfoBar.
 
 use std::ffi::OsStr;
 use std::fs;
 use std::os::windows::ffi::OsStrExt;
-use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 
-use windows_sys::Win32::System::Threading::CREATE_NO_WINDOW;
 use windows_sys::Win32::UI::Shell::ShellExecuteW;
 use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
@@ -186,31 +183,39 @@ pub fn open_path(path: &Path) -> Result<(), String> {
     shell_open(&target).map_err(|reason| format!("无法打开该文件：{reason}"))
 }
 
-/// Show path selected in Explorer (the folder containing it opens).
-pub fn reveal_path(path: &Path) -> Result<(), String> {
+/// Resolve the directory to open for a result path without launching a shell.
+///
+/// An existing directory opens itself. Every other path is treated as a result
+/// file, whether or not that file still exists, and opens its existing parent.
+fn resolve_open_directory(path: &Path) -> Result<PathBuf, String> {
     if path.as_os_str().is_empty() {
         return Err("路径为空。".to_owned());
     }
-    if !path.exists() {
-        return Err(format!("文件不存在：{}", path.display()));
-    }
     let target = absolute(path);
-    let target_text = target.to_string_lossy();
-    // Explorer expects the whole /select,"<path>" switch as one raw argument
-    // (the quotes keep paths with spaces, commas or parentheses intact).
-    let arg = format!("/select,\"{}\"", target_text.replace('"', ""));
-    logging::info("re4x::system", &format!("reveal_path: {}", target.display()));
-    let mut command = Command::new("explorer.exe");
-    command
-        .raw_arg(arg)
-        .creation_flags(CREATE_NO_WINDOW)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null());
-    match command.spawn() {
-        Ok(_child) => Ok(()),
-        Err(error) => Err(format!("无法打开资源管理器：{error}")),
+    if target.is_dir() {
+        return Ok(target);
     }
+    let Some(parent) = target.parent() else {
+        return Err(format!("无法确定所在文件夹：{}", path.display()));
+    };
+    match fs::metadata(parent) {
+        Ok(metadata) if metadata.is_dir() => Ok(parent.to_path_buf()),
+        Ok(_) => Err(format!("所在路径不是文件夹：{}", parent.display())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            Err(format!("所在文件夹不存在：{}", parent.display()))
+        }
+        Err(error) => Err(format!("无法访问所在文件夹 {}：{error}", parent.display())),
+    }
+}
+
+/// Open the result's containing folder directly, even if the result was deleted.
+pub fn reveal_path(path: &Path) -> Result<(), String> {
+    let directory = resolve_open_directory(path)?;
+    logging::info(
+        "re4x::system",
+        &format!("reveal_path: open {}", directory.display()),
+    );
+    shell_open(&directory).map_err(|reason| format!("无法打开所在文件夹：{reason}"))
 }
 
 /// Copy a result file to the complete destination path chosen by the user.
@@ -256,17 +261,12 @@ pub fn save_result(source: &Path, destination: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// Open the log folder in Explorer (selecting the active log when it exists).
+/// Open the log folder in Explorer.
 pub fn open_log_folder(home: &Home) -> Result<(), String> {
     let logs_dir = home.logs_dir();
     fs::create_dir_all(&logs_dir)
         .map_err(|error| format!("无法创建日志文件夹 {}：{error}", logs_dir.display()))?;
-    let log_file = home.log_file();
-    if log_file.is_file() {
-        return reveal_path(&log_file);
-    }
-    let target = absolute(&logs_dir);
-    shell_open(&target).map_err(|reason| format!("无法打开日志文件夹：{reason}"))
+    reveal_path(&logs_dir)
 }
 
 #[cfg(test)]
@@ -424,12 +424,62 @@ mod tests {
     }
 
     #[test]
-    fn open_and_reveal_reject_missing_paths() {
+    fn open_rejects_missing_and_empty_paths() {
         let dir = tempfile::tempdir().unwrap();
         let missing = dir.path().join("missing.png");
         assert!(open_path(&missing).unwrap_err().contains("不存在"));
-        assert!(reveal_path(&missing).unwrap_err().contains("不存在"));
         assert!(open_path(Path::new("")).unwrap_err().contains("为空"));
-        assert!(reveal_path(Path::new("")).unwrap_err().contains("为空"));
+    }
+
+    #[test]
+    fn reveal_directory_for_existing_file_is_its_parent() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("nested/result.png");
+        write_file(&file, b"result");
+        assert_eq!(
+            resolve_open_directory(&file).unwrap(),
+            dir.path().join("nested")
+        );
+    }
+
+    #[test]
+    fn reveal_directory_for_deleted_file_is_still_its_parent() {
+        let dir = tempfile::tempdir().unwrap();
+        let parent = dir.path().join("nested");
+        fs::create_dir_all(&parent).unwrap();
+        let missing_file = parent.join("deleted-result.png");
+        assert!(!missing_file.exists());
+        assert_eq!(resolve_open_directory(&missing_file).unwrap(), parent);
+    }
+
+    #[test]
+    fn reveal_directory_for_existing_directory_is_itself() {
+        let dir = tempfile::tempdir().unwrap();
+        let nested = dir.path().join("nested");
+        fs::create_dir_all(&nested).unwrap();
+        assert_eq!(resolve_open_directory(&nested).unwrap(), nested);
+    }
+
+    #[test]
+    fn reveal_directory_rejects_missing_parent() {
+        let dir = tempfile::tempdir().unwrap();
+        let missing_file = dir.path().join("missing-parent/result.png");
+        let err = resolve_open_directory(&missing_file).unwrap_err();
+        assert!(err.contains("所在文件夹不存在"), "err: {err}");
+    }
+
+    #[test]
+    fn reveal_directory_rejects_non_directory_parent() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("not-a-directory");
+        write_file(&file, b"file");
+        let err = resolve_open_directory(&file.join("result.png")).unwrap_err();
+        assert!(err.contains("不是文件夹"), "err: {err}");
+    }
+
+    #[test]
+    fn reveal_directory_rejects_empty_path() {
+        let err = resolve_open_directory(Path::new("")).unwrap_err();
+        assert!(err.contains("路径为空"), "err: {err}");
     }
 }

@@ -26,8 +26,15 @@ test("single page: dropping an image file URI shows it (with %20 decoded)", asyn
   await app.dropFiles("id:single-pick", ["file:///C:/pics/my%20cat.png"]);
   expect(has(app, "my cat.png")).toBe(true);
   expect(app.shows("id:single-name")).toBe(true);
-  // The NSH Image preview is mounted inside the pick card for the dropped file.
-  expect(JSON.stringify(app.layoutTree()).indexOf('"type":"image"') >= 0).toBe(true);
+  // The parent is shrink-to-fit and centered: a height-only Image stayed zero
+  // wide after loading on Windows. Keep an explicit, visible preview box.
+  expect(app.layout("id:single-preview")?.width).toBe(480);
+  expect(app.layout("id:single-preview")?.height).toBe(200);
+  // Exercise NSH's actual mounted image source, not just the presence of an
+  // image node. failImages matches the source exactly and emits its onError.
+  expect(app.shows("id:single-preview-error")).toBe(false);
+  await app.failImages("C:\\pics\\my cat.png");
+  expect(app.shows("id:single-preview-error")).toBe(true);
   expect(app.shows("id:infobar")).toBe(false);
   // Dropping does not go through the native picker.
   expect(fake.callCount("pickImages")).toBe(0);
@@ -36,6 +43,8 @@ test("single page: dropping an image file URI shows it (with %20 decoded)", asyn
   await app.dropFiles("id:single-pick", ["file:///C:/pics/%E5%9B%BE%E7%89%87.png"]);
   expect(has(app, "图片.png")).toBe(true);
   expect(has(app, "my cat.png")).toBe(false);
+  // A new source starts a fresh preview attempt and clears the old failure.
+  expect(app.shows("id:single-preview-error")).toBe(false);
 
   // file://localhost/... names the local machine.
   await app.dropFiles("id:single-pick", ["file://localhost/C:/pics/other.jpg"]);

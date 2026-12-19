@@ -87,13 +87,13 @@ const LIGHT: Palette = {
   cardBorder: "#16191C24", // --line
   cardBorderStrong: "#16191C42", // --line-2 rgba(22,25,28,.26)
   divider: "#16191C24", // --line
-  text: "#16191C", // --text
+  text: "#374049", // derived: --text 提亮为冷调深灰（白底 10.5:1，主底 8.4:1）
   textSecondary: "#575F65", // --muted
   textTertiary: "#5B636A", // derived: --muted 略压深（白卡片 6.1:1，主底 4.9:1，侧栏 4.6:1）
   textDisabled: "#878E94", // derived: --muted 65% over --bg（禁用态）
   accent: "#C5FFF8", // --btn-text / --select-bg（冰薄荷填充）
   accentHover: "#ADDFD9", // color-mix(--btn-text 86%, --text)，Skynight 亮色 .btn-primary:hover 的同款公式
-  accentForeground: "#17191B", // --on-accent（强调底上的字永远用深色）
+  accentForeground: "#374049", // derived: --on-accent 改用与正文一致的深灰（冰薄荷底 9.6:1，hover 底 7.2:1）
   accentText: "#4B45C6", // --link-text（链接/主导航选中文字/圆点/▶）
   accentSubtle: "#C5FFF880", // --btn-text 的 50% alpha 薄荷薄染（选中项/激活选择卡；--link-text 对比 ≈5.9:1）
   accentBorder: "#4B45C680", // derived: --link-text 50%（选卡/导航条/悬停描边；亮色薄荷只做底不做描边，1.5px 薄荷线在浅底上会消失）
@@ -123,8 +123,8 @@ const LIGHT: Palette = {
   progressFill: "#4B45C6", // --link-text（亮色薄荷 --btn-text 在浅底只有 ~1.1:1，进度/滑块已填区改用同色系最深的一档）
   menuBg: "#FFFFFF", // --panel（弹窗/下拉菜单）
   switchTrack: "#D3E8E5", // --switch-track
-  switchKnob: "#16191C", // --switch-knob
-  sliderThumb: "#16191C", // --text（Skynight 亮色 range 的墨色圆钮）
+  switchKnob: "#4B45C6", // derived: --link-text 靛蓝圆钮（冷灰槽底 5.5:1），与亮色强调色系协调
+  sliderThumb: "#4B45C6", // derived: --link-text，与亮色 progressFill 同色（白描边保留）
   sliderThumbBorder: "#FFFFFF", // Skynight 亮色 range 圆钮的白描边
   segmentBg: "#DBE1E6", // --panel-2（分段选择器的冷灰槽底）
 };

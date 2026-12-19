@@ -6,7 +6,7 @@
 //! Usage (from the repository root):
 //!   cargo run --manifest-path xtask/Cargo.toml -- check [ARGS...]
 //!   cargo run --manifest-path xtask/Cargo.toml -- test [ARGS...]
-//!   cargo run --manifest-path xtask/Cargo.toml -- package [--skip-build]
+//!   cargo run --manifest-path xtask/Cargo.toml -- package [--skip-build] [--extreme] [--upx <path>]
 //!   cargo run --manifest-path xtask/Cargo.toml -- version [X.Y.Z] [--build N]
 //!   cargo run --manifest-path xtask/Cargo.toml -- smoke [--zip <zip>] [--wait <sec>] [--keep]
 //!
@@ -55,11 +55,24 @@ const UNUSED_NSH_RUNTIME_FILES: [&str; 4] = [
 /// 只用于 `xtask package` 调用的 `nsh package`，不影响 debug 检查/测试。
 /// - `panic = "abort"`：省掉 unwind 表与 landing pad，实测 exe −3.36 MB；代价是
 ///   native 模块里的 panic 会终止进程，而不是被 NSH 的 catch_unwind 变成 Promise reject。
-/// - `opt-level = "s"`：对未在 NSH 打包清单中单独设 s/z 的 crate 也按体积优化。
+/// - `opt-level = "z"`：比 s 进一步优先压缩机器码；本机同源码 A/B 再省
+///   2,140,672 B（19,366,912 → 17,226,240 B），耗时由编译/压缩换取。
 const RUNNER_PROFILE_ENV: [(&str, &str); 2] = [
     ("CARGO_PROFILE_RUNNER_PANIC", "abort"),
-    ("CARGO_PROFILE_RUNNER_OPT_LEVEL", "s"),
+    ("CARGO_PROFILE_RUNNER_OPT_LEVEL", "z"),
 ];
+
+/// `--extreme` 只编译 RE4x 实际需要的宿主功能。NSH 的安全默认会保留
+/// net/svg/webp（因为图片 URL 和格式是运行时数据）；本应用明确只读本地文件、
+/// 不发网络请求、不接受 SVG，但保留 WebP 预览解码。若以后增加远程图片/fetch、
+/// SVG 图片或 Shader/ScreenEffect，必须把相应功能加回并重新验证。
+const EXTREME_RUNNER_FEATURES: &str = "js,webp";
+const EXTREME_RUNNER_CRATE: &str = "nsh-app-re4x-native-windows-app";
+const EXTREME_RUNNER_REL: &str = "app/target/runner/nsh-app-re4x-native-windows-app.exe";
+/// UPX must leave its first icon group uncompressed. `--compress-icons=3`
+/// compresses the application's own icon too: Explorer then shows the generic
+/// default executable icon even though nsh/icon.ico still gives windows an icon.
+const UPX_ARGS: [&str; 4] = ["--ultra-brute", "--lzma", "--compress-icons=2", "-o"];
 
 fn print_usage() {
     println!("xtask - RE4x SD Enhance build/release helper");
@@ -69,9 +82,11 @@ fn print_usage() {
     println!("Commands:");
     println!("  check [ARGS...]             Run \"nsh check app\" (extra args go to nsh)");
     println!("  test [ARGS...]              Run \"nsh test app\" (extra args go to nsh)");
-    println!("  package [--skip-build]      Build (unless --skip-build) and assemble");
+    println!("  package [--skip-build] [--extreme] [--upx <upx.exe>]");
+    println!("                              Build (unless --skip-build) and assemble");
     println!("                              release/<name>-v<version>/ + .zip; verifies");
-    println!("                              tools hashes against the baseline");
+    println!("                              tools hashes against the baseline; --extreme");
+    println!("                              builds local-only js+webp runner, --upx packs exe");
     println!("  version                     Print app/nsh.json version");
     println!("  version X.Y.Z               Set app/nsh.json version and bump build");
     println!("  version --build N           Set app/nsh.json build only");
@@ -786,14 +801,195 @@ fn print_release_manifest(stage_dir: &Path, tool_facts: &[FileFact]) -> Result<(
     Ok(())
 }
 
+// ---------------------------------------------------------------------------
+// optional size-extreme runner / resources / executable compression
+// ---------------------------------------------------------------------------
+
+/// Build the same app crate with only `js,webp`, using NSH's generated release
+/// workspace. This is deliberately opt-in: the feature list is an application
+/// contract (local images only, no network or SVG, no GPU shader views).
+fn build_extreme_runner(root: &Path) -> Result<PathBuf, String> {
+    let manifest = root.join("app/.nsh/rust-describe/Cargo.toml");
+    if !manifest.is_file() {
+        return Err(format!("缺少 NSH 生成的 release 工作区 {}；请先运行完整 xtask package", manifest.display()));
+    }
+    let cargo = env::var_os("CARGO").filter(|v| !v.is_empty()).unwrap_or_else(|| "cargo".into());
+    let target_dir = root.join("app").join("target");
+    println!("[extreme] 构建本地专用 runner: {EXTREME_RUNNER_CRATE} --no-default-features --features {EXTREME_RUNNER_FEATURES}");
+    let status = Command::new(&cargo)
+        .arg("build")
+        .arg("--locked")
+        .arg("--manifest-path").arg(&manifest)
+        .arg("-p").arg(EXTREME_RUNNER_CRATE)
+        .arg("--no-default-features")
+        .arg("--features").arg(EXTREME_RUNNER_FEATURES)
+        .arg("--profile").arg("runner")
+        .current_dir(root)
+        .env("CARGO_TARGET_DIR", &target_dir)
+        .env("CARGO_PROFILE_RUNNER_PANIC", "abort")
+        .env("CARGO_PROFILE_RUNNER_OPT_LEVEL", "z")
+        .stdin(Stdio::inherit()).stdout(Stdio::inherit()).stderr(Stdio::inherit())
+        .status()
+        .map_err(|e| format!("无法运行 cargo 构建精简 runner: {e}"))?;
+    if !status.success() {
+        return Err(format!("精简 runner 的 cargo build 失败（{status}）"));
+    }
+    let runner = root.join(EXTREME_RUNNER_REL);
+    if !runner.is_file() {
+        return Err(format!("精简 runner 构建成功但没有产物: {}", runner.display()));
+    }
+    Ok(runner)
+}
+
+#[cfg(windows)]
+struct WinResource { kind: u16, name: u16, lang: u16, data: Vec<u8> }
+
+#[cfg(windows)]
+unsafe extern "system" fn collect_resource_names(
+    _module: windows_sys::Win32::Foundation::HMODULE,
+    _kind: *const u16, name: *const u16, param: isize,
+) -> i32 {
+    let out = unsafe { &mut *(param as *mut Vec<u16>) };
+    if (name as usize) >> 16 == 0 { out.push(name as usize as u16); 1 } else { 0 }
+}
+
+#[cfg(windows)]
+unsafe extern "system" fn collect_resource_languages(
+    _module: windows_sys::Win32::Foundation::HMODULE,
+    _kind: *const u16, _name: *const u16, lang: u16, param: isize,
+) -> i32 {
+    let out = unsafe { &mut *(param as *mut Vec<u16>) };
+    out.push(lang); 1
+}
+
+/// Keep NSH's packaged icon, version and manifest when replacing its runner
+/// with the --extreme build. All four resource types are copied from NSH's
+/// untouched package output. Windows only; the app is Windows-only too.
+#[cfg(windows)]
+fn copy_windows_resources(donor: &Path, target: &Path) -> Result<usize, String> {
+    use std::os::windows::ffi::OsStrExt as _;
+    use std::ptr;
+    use windows_sys::Win32::Foundation::FreeLibrary;
+    use windows_sys::Win32::System::LibraryLoader::{
+        BeginUpdateResourceW, EndUpdateResourceW, EnumResourceLanguagesW, EnumResourceNamesW,
+        FindResourceExW, LoadLibraryExW, LoadResource, LockResource, SizeofResource, UpdateResourceW,
+    };
+    fn wide(path: &Path) -> Vec<u16> { path.as_os_str().encode_wide().chain([0]).collect() }
+    let path = wide(donor);
+    // LOAD_LIBRARY_AS_DATAFILE: map as resource-only data (not executable).
+    let module = unsafe { LoadLibraryExW(path.as_ptr(), ptr::null_mut(), 0x2) };
+    if module.is_null() {
+        return Err(format!("无法以资源方式打开标准发行 exe {}: {}", donor.display(), io::Error::last_os_error()));
+    }
+    let mut resources: Vec<WinResource> = Vec::new();
+    let result = (|| -> Result<(), String> {
+        // RT_ICON, RT_GROUP_ICON, RT_VERSION, RT_MANIFEST: exactly the
+        // resources NSH writes into a packaged Windows runner.
+        for kind in [3u16, 14, 16, 24] {
+            let mut names: Vec<u16> = Vec::new();
+            let ok = unsafe { EnumResourceNamesW(module, kind as usize as *const u16, Some(collect_resource_names), &mut names as *mut _ as isize) };
+            if ok == 0 { return Err(format!("枚举 exe 资源类型 {kind} 失败: {}", io::Error::last_os_error())); }
+            if names.is_empty() { return Err(format!("标准 exe 缺少资源类型 {kind}")); }
+            for name in names {
+                let mut langs: Vec<u16> = Vec::new();
+                let ok = unsafe { EnumResourceLanguagesW(module, kind as usize as *const u16, name as usize as *const u16, Some(collect_resource_languages), &mut langs as *mut _ as isize) };
+                if ok == 0 || langs.is_empty() { return Err(format!("枚举资源 {kind}/{name} 语言失败")); }
+                for lang in langs {
+                    let info = unsafe { FindResourceExW(module, kind as usize as *const u16, name as usize as *const u16, lang) };
+                    if info.is_null() { return Err(format!("找不到资源 {kind}/{name}/{lang}")); }
+                    let size = unsafe { SizeofResource(module, info) };
+                    let loaded = unsafe { LoadResource(module, info) };
+                    let data = unsafe { LockResource(loaded) };
+                    if loaded.is_null() || data.is_null() { return Err(format!("读取资源 {kind}/{name}/{lang} 失败")); }
+                    let bytes = unsafe { std::slice::from_raw_parts(data.cast::<u8>(), size as usize) }.to_vec();
+                    resources.push(WinResource { kind, name, lang, data: bytes });
+                }
+            }
+        }
+        Ok(())
+    })();
+    unsafe { FreeLibrary(module); }
+    result?;
+    let count = resources.len();
+    let path = wide(target);
+    // Start from an empty resource table: the raw lean runner's defaults are
+    // replaced by the complete standard package's icon/version/manifest.
+    let update = unsafe { BeginUpdateResourceW(path.as_ptr(), 1) };
+    if update.is_null() {
+        return Err(format!("无法更新 {} 的资源: {}", target.display(), io::Error::last_os_error()));
+    }
+    let mut failure: Option<io::Error> = None;
+    for r in &resources {
+        let ok = unsafe { UpdateResourceW(update, r.kind as usize as *const u16, r.name as usize as *const u16, r.lang, r.data.as_ptr().cast(), r.data.len() as u32) };
+        if ok == 0 { failure = Some(io::Error::last_os_error()); break; }
+    }
+    let ended = unsafe { EndUpdateResourceW(update, if failure.is_some() { 1 } else { 0 }) } != 0;
+    if let Some(error) = failure { return Err(format!("复制 exe 资源失败: {error}")); }
+    if !ended { return Err(format!("提交 exe 资源失败: {}", io::Error::last_os_error())); }
+    Ok(count)
+}
+
+#[cfg(not(windows))]
+fn copy_windows_resources(_donor: &Path, _target: &Path) -> Result<usize, String> {
+    Err("--extreme 仅支持 Windows".to_string())
+}
+
+/// Compress the staged exe with an explicitly supplied UPX. Keep the original
+/// on any failure; test the packed copy and its size before replacing it.
+fn compress_exe_with_upx(exe: &Path, release_dir: &Path, upx: &Path) -> Result<(), String> {
+    if !upx.is_file() { return Err(format!("--upx 指定的压缩器不存在: {}", upx.display())); }
+    let before = fs::metadata(exe).map_err(|e| format!("读取 {} 失败: {e}", exe.display()))?.len();
+    let pid = std::process::id();
+    let temp = release_dir.join(format!(".re4x-upx-{pid}.exe"));
+    let backup = release_dir.join(format!(".re4x-upx-backup-{pid}.exe"));
+    let _ = fs::remove_file(&temp);
+    let _ = fs::remove_file(&backup);
+    println!("[upx] {}", upx.display());
+    let status = Command::new(upx).args(UPX_ARGS)
+        .arg(&temp).arg(exe).stdin(Stdio::inherit()).stdout(Stdio::inherit()).stderr(Stdio::inherit())
+        .status().map_err(|e| format!("无法运行 UPX {}: {e}", upx.display()))?;
+    if !status.success() { let _ = fs::remove_file(&temp); return Err(format!("UPX 压缩失败（{status}），保留未压缩 exe")); }
+    let tested = Command::new(upx).arg("-t").arg(&temp).stdout(Stdio::inherit()).stderr(Stdio::inherit()).status()
+        .map_err(|e| format!("无法运行 UPX 自检: {e}"))?;
+    if !tested.success() { let _ = fs::remove_file(&temp); return Err("UPX 自检失败，保留未压缩 exe".to_string()); }
+    let after = fs::metadata(&temp).map_err(|e| format!("读取 UPX 输出失败: {e}"))?.len();
+    if after >= before {
+        let _ = fs::remove_file(&temp);
+        println!("[upx] 无收益（{before} → {after} B），保留未压缩 exe");
+        return Ok(());
+    }
+    fs::rename(exe, &backup).map_err(|e| format!("无法暂存未压缩 exe: {e}"))?;
+    if let Err(error) = fs::rename(&temp, exe) {
+        let _ = fs::rename(&backup, exe);
+        let _ = fs::remove_file(&temp);
+        return Err(format!("替换压缩 exe 失败，已恢复原 exe: {error}"));
+    }
+    let _ = fs::remove_file(&backup);
+    println!("[upx] {before} → {after} B（{:.1}%）；自检通过", 100.0 * after as f64 / before as f64);
+    Ok(())
+}
+
 fn cmd_package(root: &Path, args: &[String]) -> Result<i32, String> {
     let mut skip_build = false;
-    for a in args {
+    let mut extreme = false;
+    let mut upx: Option<PathBuf> = None;
+    let mut i = 0usize;
+    while i < args.len() {
+        let a = &args[i];
         match a.as_str() {
             "--skip-build" => skip_build = true,
-            other => return Err(format!("未知的 package 参数: {other}（用法: xtask package [--skip-build]）")),
+            "--extreme" => extreme = true,
+            "--upx" => {
+                let value = args.get(i + 1).ok_or_else(|| "--upx 需要一个 upx.exe 路径".to_string())?;
+                upx = Some(PathBuf::from(value)); i += 1;
+            }
+            _ if a.starts_with("--upx=") => upx = Some(PathBuf::from(&a[6..])),
+            other => return Err(format!("未知的 package 参数: {other}（用法: xtask package [--skip-build] [--extreme] [--upx <upx.exe>]）")),
         }
+        i += 1;
     }
+    if extreme && skip_build { return Err("--extreme 需要完整构建，不能与 --skip-build 同用".to_string()); }
+    if let Some(p) = &upx { if p.as_os_str().is_empty() { return Err("--upx 路径不能为空".to_string()); } }
     let (value, _) = read_nsh_json(root)?;
     let meta = meta_from_value(&value)?;
     validate_version(&meta.version)?;
@@ -828,6 +1024,9 @@ fn cmd_package(root: &Path, args: &[String]) -> Result<i32, String> {
 
     let pkg_dir = locate_package_dir(&nsh_out, &meta.name)?;
     println!("[package] NSH 应用目录: {}", pkg_dir.display());
+    let standard_exe = pkg_dir.join(format!("{}.exe", meta.name));
+    if !standard_exe.is_file() { return Err(format!("NSH 应用目录缺少主程序: {}", standard_exe.display())); }
+    let lean_runner = if extreme { Some(build_extreme_runner(root)?) } else { None };
     if let Ok(app_json) = fs::read_to_string(pkg_dir.join("nsh").join("app.json")) {
         if let Ok(v) = serde_json::from_str::<Value>(&app_json) {
             if let Some(ver) = v.get("version").and_then(Value::as_str) {
@@ -858,6 +1057,15 @@ fn cmd_package(root: &Path, args: &[String]) -> Result<i32, String> {
             fs::remove_file(&path).map_err(|e| format!("剔除未使用的 NSH 运行时文件 {} 失败: {e}", path.display()))?;
             println!("[package] 剔除本应用不用的 NSH 运行时文件: {name}");
         }
+    }
+
+    if let Some(raw) = &lean_runner {
+        let stage_exe = stage_dir.join(format!("{}.exe", meta.name));
+        let standard_bytes = fs::metadata(&standard_exe).map_err(|e| format!("读取标准 exe 大小失败: {e}"))?.len();
+        fs::copy(raw, &stage_exe).map_err(|e| format!("替换为精简 runner 失败: {e}"))?;
+        let resources = copy_windows_resources(&standard_exe, &stage_exe)?;
+        let lean_bytes = fs::metadata(&stage_exe).map_err(|e| format!("读取精简 exe 大小失败: {e}"))?.len();
+        println!("[extreme] runner 特性仅 {EXTREME_RUNNER_FEATURES}；icon/version/manifest 资源 {resources} 项；{standard_bytes} → {lean_bytes} B");
     }
 
     let stage_tools = stage_dir.join("tools");
@@ -898,6 +1106,10 @@ fn cmd_package(root: &Path, args: &[String]) -> Result<i32, String> {
     let release_info = fs::read_to_string(stage_dir.join("RELEASE_INFO.txt")).unwrap_or_default();
     if !release_info.contains(&format!("v{}", meta.version)) {
         eprintln!("[package] warning: RELEASE_INFO.txt 没有提到 v{}，请更新版本与布局说明", meta.version);
+    }
+
+    if let Some(upx) = &upx {
+        compress_exe_with_upx(&stage_dir.join(format!("{}.exe", meta.name)), &release_dir, upx)?;
     }
 
     print_release_manifest(&stage_dir, &staged_facts)?;
@@ -1238,8 +1450,13 @@ mod tests {
             RUNNER_PROFILE_ENV,
             [
                 ("CARGO_PROFILE_RUNNER_PANIC", "abort"),
-                ("CARGO_PROFILE_RUNNER_OPT_LEVEL", "s"),
+                ("CARGO_PROFILE_RUNNER_OPT_LEVEL", "z"),
             ]
         );
+    }
+
+    #[test]
+    fn upx_keeps_the_first_icon_group_for_explorer() {
+        assert_eq!(UPX_ARGS[2], "--compress-icons=2");
     }
 }
