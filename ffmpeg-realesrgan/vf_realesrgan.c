@@ -11,6 +11,13 @@
  * Real-ESRGAN-ncnn-vulkan) is linked into libavfilter as a static C++
  * object; frames flow through the filter graph as AVFrame pointers.
  *
+ * Alpha handling (parity with the standalone engine's 4-channel path):
+ * frames in a pixel format with an alpha channel are converted to packed
+ * RGBA, fed through the engine's 4-channel path (RGB super-resolved by the
+ * model, alpha upscaled separately by the engine's GPU bicubic 4x), then
+ * converted back to the negotiated pixel format with alpha intact.
+ * Opaque formats keep the original 3-channel BGR24 path unchanged.
+ *
  * Part of RE4x (SD Enhance). See ffmpeg-realesrgan/README.md.
  */
 
@@ -24,6 +31,9 @@
 #include "video.h"
 
 #include "libswscale/swscale.h"
+
+#include <stdint.h>
+#include <string.h>
 
 #include "realesrgan_capi.h"
 
@@ -40,14 +50,31 @@ typedef struct RealesrganContext {
 
     realesrgan_ctx *rc;
 
-    /* bgr24 intermediate frames (model input/output domain) */
+    /* opaque path: bgr24 intermediate frames (model input/output domain) */
     AVFrame *rgb;       /* w x h, align=1 so stride == w*3 */
     uint8_t *up_data;   /* (w*scale) x (h*scale) contiguous bgr24 */
-    int up_size;
+    size_t up_size;
 
     struct SwsContext *sws_in;   /* inlink format -> bgr24 */
     struct SwsContext *sws_out;  /* bgr24 -> inlink format */
 
+    /* alpha path: packed RGBA buffers (contiguous, stride == w*4) */
+    uint8_t *rgba_in;   /* w x h rgba */
+    uint8_t *rgba_up;   /* (w*scale) x (h*scale) rgba */
+    size_t rgba_in_size;
+    size_t rgba_up_size;
+    /* Line-padded sws destination. swscale's SIMD converters may write past
+     * the end of a tightly packed row; they never write into the packed model
+     * input directly. Each row is copied into `rgba_in` after conversion. */
+    uint8_t *rgba_in_staging;
+    size_t rgba_in_stride;
+
+    struct SwsContext *sws_rgba_in;   /* inlink format -> rgba */
+    struct SwsContext *sws_rgba_out;  /* rgba -> inlink format */
+
+    enum AVPixelFormat in_fmt;
+    enum AVPixelFormat out_fmt;
+    int has_alpha;
     int in_w, in_h;
 } RealesrganContext;
 
@@ -85,16 +112,36 @@ static av_cold int init(AVFilterContext *ctx)
     return 0;
 }
 
+static void free_buffers(RealesrganContext *s)
+{
+    sws_free_context(&s->sws_in);
+    sws_free_context(&s->sws_out);
+    sws_free_context(&s->sws_rgba_in);
+    sws_free_context(&s->sws_rgba_out);
+    av_frame_free(&s->rgb);
+    av_freep(&s->up_data);
+    av_freep(&s->rgba_in);
+    av_freep(&s->rgba_up);
+    av_freep(&s->rgba_in_staging);
+    s->up_size = 0;
+    s->rgba_in_size = 0;
+    s->rgba_up_size = 0;
+    s->rgba_in_stride = 0;
+    s->in_w = 0;
+    s->in_h = 0;
+    s->in_fmt = AV_PIX_FMT_NONE;
+    s->out_fmt = AV_PIX_FMT_NONE;
+    s->has_alpha = 0;
+}
+
 static av_cold void uninit(AVFilterContext *ctx)
 {
     RealesrganContext *s = ctx->priv;
 
     if (s->rc)
         realesrgan_destroy(s->rc);
-    sws_free_context(&s->sws_in);
-    sws_free_context(&s->sws_out);
-    av_frame_free(&s->rgb);
-    av_freep(&s->up_data);
+    s->rc = NULL;
+    free_buffers(s);
 }
 
 static const int pix_fmts[] = {
@@ -126,46 +173,100 @@ static int config_output(AVFilterLink *outlink)
     return 0;
 }
 
-static int ensure_buffers(AVFilterContext *ctx, AVFrame *in)
+static int pixel_format_has_alpha(enum AVPixelFormat fmt)
+{
+    const AVPixFmtDescriptor *desc = av_pix_fmt_desc_get(fmt);
+    return desc && (desc->flags & AV_PIX_FMT_FLAG_ALPHA);
+}
+
+/* Input and output link formats are negotiated independently by libavfilter.
+ * Output-side sws contexts are therefore built against the negotiated output
+ * link format (outlink->format), never against in->format, so the frame
+ * allocated by ff_get_video_buffer(outlink, ...) always matches what the
+ * conversion writes into it. */
+static int ensure_buffers(AVFilterContext *ctx, AVFrame *in, enum AVPixelFormat out_fmt)
 {
     RealesrganContext *s = ctx->priv;
     int ret;
 
-    if (s->rgb && s->in_w == in->width && s->in_h == in->height)
+    if (s->in_w == in->width && s->in_h == in->height &&
+        s->in_fmt == in->format && s->out_fmt == out_fmt)
         return 0;
 
+    free_buffers(s);
     s->in_w = in->width;
     s->in_h = in->height;
+    s->in_fmt = in->format;
+    s->out_fmt = out_fmt;
+    s->has_alpha = pixel_format_has_alpha(in->format);
 
-    av_frame_free(&s->rgb);
-    av_freep(&s->up_data);
+    if (s->has_alpha) {
+        size_t ow = (size_t)in->width * s->scale;
+        size_t oh = (size_t)in->height * s->scale;
+        size_t row_bytes = (size_t)in->width * 4;
+        size_t stride = (row_bytes + 63) & ~(size_t)63;
+
+        if (stride < row_bytes || (size_t)in->height > (SIZE_MAX - 64) / stride) {
+            free_buffers(s);
+            return AVERROR(ENOMEM);
+        }
+
+        s->rgba_in_stride = stride;
+        s->rgba_in_size = (size_t)in->width * in->height * 4;
+        s->rgba_up_size = ow * oh * 4;
+        s->rgba_in_staging = av_mallocz(stride * (size_t)in->height + 64);
+        s->rgba_in = av_mallocz(s->rgba_in_size + 64);
+        s->rgba_up = av_malloc(s->rgba_up_size);
+        if (!s->rgba_in_staging || !s->rgba_in || !s->rgba_up) {
+            free_buffers(s);
+            return AVERROR(ENOMEM);
+        }
+
+        s->sws_rgba_in = sws_getContext(in->width, in->height, in->format,
+                                        in->width, in->height, AV_PIX_FMT_RGBA,
+                                        SWS_BILINEAR, NULL, NULL, NULL);
+        s->sws_rgba_out = sws_getContext((int)ow, (int)oh, AV_PIX_FMT_RGBA,
+                                         (int)ow, (int)oh, out_fmt,
+                                         SWS_BILINEAR, NULL, NULL, NULL);
+        if (!s->sws_rgba_in || !s->sws_rgba_out) {
+            free_buffers(s);
+            return AVERROR(EINVAL);
+        }
+        return 0;
+    }
 
     s->rgb = av_frame_alloc();
-    if (!s->rgb)
+    if (!s->rgb) {
+        free_buffers(s);
         return AVERROR(ENOMEM);
+    }
     s->rgb->format = AV_PIX_FMT_BGR24;
     s->rgb->width = in->width;
     s->rgb->height = in->height;
     /* align=1: the model reads contiguous bgr rows without padding */
     ret = av_frame_get_buffer(s->rgb, 1);
-    if (ret < 0)
+    if (ret < 0) {
+        free_buffers(s);
         return ret;
+    }
 
-    s->up_size = in->width * s->scale * in->height * s->scale * 3;
+    s->up_size = (size_t)in->width * s->scale * in->height * s->scale * 3;
     s->up_data = av_malloc(s->up_size);
-    if (!s->up_data)
+    if (!s->up_data) {
+        free_buffers(s);
         return AVERROR(ENOMEM);
+    }
 
-    sws_free_context(&s->sws_in);
-    sws_free_context(&s->sws_out);
     s->sws_in = sws_getContext(in->width, in->height, in->format,
                                in->width, in->height, AV_PIX_FMT_BGR24,
                                SWS_BILINEAR, NULL, NULL, NULL);
     s->sws_out = sws_getContext(in->width * s->scale, in->height * s->scale, AV_PIX_FMT_BGR24,
-                                in->width * s->scale, in->height * s->scale, in->format,
+                                in->width * s->scale, in->height * s->scale, out_fmt,
                                 SWS_BILINEAR, NULL, NULL, NULL);
-    if (!s->sws_in || !s->sws_out)
+    if (!s->sws_in || !s->sws_out) {
+        free_buffers(s);
         return AVERROR(EINVAL);
+    }
 
     return 0;
 }
@@ -176,39 +277,78 @@ static int filter_frame(AVFilterLink *inlink, AVFrame *in)
     RealesrganContext *s = ctx->priv;
     AVFilterLink *outlink = ctx->outputs[0];
     AVFrame *out;
-    const uint8_t *up_src[4] = { NULL };
-    int up_stride[4] = { 0 };
     int ret;
 
-    ret = ensure_buffers(ctx, in);
+    ret = ensure_buffers(ctx, in, outlink->format);
     if (ret < 0) {
         av_frame_free(&in);
         return ret;
     }
 
-    /* input frame -> bgr24 */
-    sws_scale(s->sws_in, (const uint8_t *const *)in->data, in->linesize,
-              0, in->height, s->rgb->data, s->rgb->linesize);
+    if (s->has_alpha) {
+        uint8_t *rgba_in_planes[4] = { s->rgba_in_staging, NULL, NULL, NULL };
+        int rgba_in_stride[4] = { (int)s->rgba_in_stride, 0, 0, 0 };
+        const uint8_t *rgba_up_planes[4] = { s->rgba_up, NULL, NULL, NULL };
+        int rgba_up_stride[4] = { outlink->w * 4, 0, 0, 0 };
 
-    /* run the model (4x) */
-    ret = realesrgan_process(s->rc, s->rgb->data[0], in->width, in->height, s->up_data);
-    if (ret != 0) {
-        av_log(ctx, AV_LOG_ERROR, "realesrgan model inference failed\n");
-        av_frame_free(&in);
-        return AVERROR(EIO);
+        /* input frame (any alpha pixel format) -> line-padded RGBA staging */
+        sws_scale(s->sws_rgba_in, (const uint8_t *const *)in->data, in->linesize,
+                  0, in->height, rgba_in_planes, rgba_in_stride);
+
+        /* Pack the rows for ncnn's contiguous stride == w*4 model input. */
+        for (int y = 0; y < in->height; y++) {
+            memcpy(s->rgba_in + (size_t)y * (size_t)in->width * 4,
+                   s->rgba_in_staging + (size_t)y * s->rgba_in_stride,
+                   (size_t)in->width * 4);
+        }
+
+        /* model (RGB) + engine bicubic 4x (alpha), same 4-channel path as
+         * the standalone Real-ESRGAN engine used for transparent images */
+        ret = realesrgan_process_rgba(s->rc, s->rgba_in, in->width, in->height, s->rgba_up);
+        if (ret != 0) {
+            av_log(ctx, AV_LOG_ERROR, "realesrgan model inference failed\n");
+            av_frame_free(&in);
+            return AVERROR(EIO);
+        }
+
+        out = ff_get_video_buffer(outlink, outlink->w, outlink->h);
+        if (!out) {
+            av_frame_free(&in);
+            return AVERROR(ENOMEM);
+        }
+        av_frame_copy_props(out, in);
+
+        /* packed RGBA -> negotiated output format (alpha preserved) */
+        sws_scale(s->sws_rgba_out, rgba_up_planes, rgba_up_stride,
+                  0, outlink->h, out->data, out->linesize);
+    } else {
+        const uint8_t *up_src[4] = { NULL };
+        int up_stride[4] = { 0 };
+
+        /* input frame -> bgr24 */
+        sws_scale(s->sws_in, (const uint8_t *const *)in->data, in->linesize,
+                  0, in->height, s->rgb->data, s->rgb->linesize);
+
+        /* run the model (4x) */
+        ret = realesrgan_process(s->rc, s->rgb->data[0], in->width, in->height, s->up_data);
+        if (ret != 0) {
+            av_log(ctx, AV_LOG_ERROR, "realesrgan model inference failed\n");
+            av_frame_free(&in);
+            return AVERROR(EIO);
+        }
+
+        out = ff_get_video_buffer(outlink, outlink->w, outlink->h);
+        if (!out) {
+            av_frame_free(&in);
+            return AVERROR(ENOMEM);
+        }
+        av_frame_copy_props(out, in);
+
+        up_src[0] = s->up_data;
+        up_stride[0] = in->width * s->scale * 3;
+        sws_scale(s->sws_out, up_src, up_stride,
+                  0, in->height * s->scale, out->data, out->linesize);
     }
-
-    out = ff_get_video_buffer(outlink, outlink->w, outlink->h);
-    if (!out) {
-        av_frame_free(&in);
-        return AVERROR(ENOMEM);
-    }
-    av_frame_copy_props(out, in);
-
-    up_src[0] = s->up_data;
-    up_stride[0] = in->width * s->scale * 3;
-    sws_scale(s->sws_out, up_src, up_stride,
-              0, in->height * s->scale, out->data, out->linesize);
 
     av_frame_free(&in);
     return ff_filter_frame(outlink, out);

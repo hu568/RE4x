@@ -4,6 +4,15 @@
 // Part of RE4x ffmpeg-realesrgan (adopted from GitHub issue #3).
 // Engine sources (realesrgan.cpp/h) are from the RE+SPANV2 fork of
 // Real-ESRGAN-ncnn-vulkan, see ffmpeg-realesrgan/README.md.
+//
+// Channel-order contract:
+//   The underlying engine's GPU pre/post-processing is compiled for BGR(A)
+//   on Windows and for RGB(A) on every other platform (realesrgan.cpp's
+//   load()/process() switch on _WIN32).  This C API hides that difference:
+//   callers always pass BGR24 to realesrgan_process() and RGBA to
+//   realesrgan_process_rgba(), on every platform.  The R/B adaptation for
+//   non-Windows (3-channel) and Windows (4-channel) happens inside
+//   realesrgan_capi.cpp.
 
 #ifndef RE4X_REALESRGAN_CAPI_H
 #define RE4X_REALESRGAN_CAPI_H
@@ -32,12 +41,23 @@ realesrgan_ctx* realesrgan_create(const char* model_path,
                                   int* out_scale,
                                   char* errbuf, int errbuf_size);
 
-/* Upscale one BGR24 image (contiguous, stride w*3) to out_bgr
- * (w*scale x h*scale, stride w*scale*3). Returns 0 on success.
+/* Upscale one opaque BGR24 image (contiguous, stride w*3) to out_bgr
+ * (w*scale x h*scale, stride w*scale*3). Byte order is BGR on every
+ * platform. Returns 0 on success.
  */
 int realesrgan_process(realesrgan_ctx* ctx,
                        const unsigned char* in_bgr, int w, int h,
                        unsigned char* out_bgr);
+
+/* Upscale one RGBA image (4 channels, alpha last, contiguous, stride w*4)
+ * to out_rgba (w*scale x h*scale, stride w*scale*4). Byte order is RGBA on
+ * every platform. RGB is super-resolved by the model; alpha is upscaled
+ * separately by the engine's GPU bicubic 4x, exactly like the standalone
+ * Real-ESRGAN engine's 4-channel path. Returns 0 on success.
+ */
+int realesrgan_process_rgba(realesrgan_ctx* ctx,
+                            const unsigned char* in_rgba, int w, int h,
+                            unsigned char* out_rgba);
 
 void realesrgan_destroy(realesrgan_ctx* ctx);
 
