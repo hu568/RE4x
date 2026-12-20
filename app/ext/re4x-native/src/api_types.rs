@@ -13,7 +13,7 @@ pub struct AppInfo {
     pub version: String,
     /// The GitHub repository link shown in the About dialog.
     pub repo_url: String,
-    /// Log path relative to the app root: `logs\\sd-enhance.log`.
+    /// Log path relative to the app root, using the native path separator.
     pub log_relative_path: String,
     /// Image file extensions accepted by the file picker, the drop handler and the backend.
     pub image_extensions: Vec<String>,
@@ -29,7 +29,7 @@ pub struct AppInfo {
 /// actionable sentences instead of crashing the window.
 #[derive(Clone, Debug, PartialEq, JsObject)]
 pub struct StartupReport {
-    /// True when the engine, ffmpeg and at least one model are usable.
+    /// True when ffmpeg has the embedded realesrgan filter and a model is usable.
     pub ok: bool,
     /// Actionable problems (empty when `ok`).
     pub issues: Vec<String>,
@@ -107,13 +107,13 @@ pub enum Stage {
     Resizing,
     /// ffmpeg is blending two model outputs.
     Blending,
-    /// The legacy video path is extracting frames.
+    /// Reserved for the removed legacy video path (no longer emitted).
     ExtractingFrames,
-    /// The engine is upscaling frames in a directory batch.
+    /// Reserved for the removed legacy video path (no longer emitted).
     UpscalingFrames,
-    /// Frames are being resized to their final dimensions.
+    /// Reserved for the removed legacy video path (no longer emitted).
     ResizingFrames,
-    /// Frames are being merged back into a video.
+    /// Reserved for the removed legacy video path (no longer emitted).
     Merging,
     /// The single-pass ffmpeg video path is running.
     UpscalingVideo,
