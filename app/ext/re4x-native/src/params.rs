@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use crate::api_types::UpscaleParams;
-use crate::models::{list_models, resolve_model_param, DEFAULT_MODEL};
+use crate::models::{DEFAULT_MODEL, list_models, resolve_model_param};
 use crate::naming;
 
 /// Image input extensions accepted by the pickers, drag-and-drop and backend.
@@ -108,7 +108,12 @@ fn py_float_repr(value: f64) -> String {
 
 /// Validate a finite float inside `[min, max]` (the typed equivalent of
 /// `_parse_float`; `None`/absent values are handled by the caller).
-fn validate_float(label: &str, value: f64, min: (f64, &str), max: (f64, &str)) -> Result<f64, String> {
+fn validate_float(
+    label: &str,
+    value: f64,
+    min: (f64, &str),
+    max: (f64, &str),
+) -> Result<f64, String> {
     if !value.is_finite() {
         return Err(format!(
             "{label}: Value must be a finite number, got: {}",
@@ -211,23 +216,24 @@ pub fn validate_params(
         ));
     }
 
-    let (target_scale, final_w, final_h) = if let (Some(width), Some(height)) = (params.width, params.height) {
-        if width < 1 || height < 1 {
-            return Err("Width and height must be positive".to_string());
-        }
-        (None, Some(width), Some(height))
-    } else {
-        // Even a lone provided dimension must be positive; a lone positive
-        // value is ignored (scale mode), as the old `has_dim` check did.
-        if params.width == Some(0) || params.height == Some(0) {
-            return Err("Width and height must be positive".to_string());
-        }
-        let scale = match params.scale {
-            None => 4.0,
-            Some(value) => validate_float("scale", value, (0.1, "0.1"), (8.0, "8.0"))?,
+    let (target_scale, final_w, final_h) =
+        if let (Some(width), Some(height)) = (params.width, params.height) {
+            if width < 1 || height < 1 {
+                return Err("Width and height must be positive".to_string());
+            }
+            (None, Some(width), Some(height))
+        } else {
+            // Even a lone provided dimension must be positive; a lone positive
+            // value is ignored (scale mode), as the old `has_dim` check did.
+            if params.width == Some(0) || params.height == Some(0) {
+                return Err("Width and height must be positive".to_string());
+            }
+            let scale = match params.scale {
+                None => 4.0,
+                Some(value) => validate_float("scale", value, (0.1, "0.1"), (8.0, "8.0"))?,
+            };
+            (Some(scale), None, None)
         };
-        (Some(scale), None, None)
-    };
 
     Ok(ParsedParams {
         model,
@@ -280,7 +286,11 @@ pub fn round_half_even(value: f64) -> f64 {
 fn round_to_u32(value: f64) -> u32 {
     let rounded = round_half_even(value);
     if !rounded.is_finite() {
-        return if rounded == f64::INFINITY { u32::MAX } else { 0 };
+        return if rounded == f64::INFINITY {
+            u32::MAX
+        } else {
+            0
+        };
     }
     if rounded <= 0.0 {
         0
@@ -397,7 +407,10 @@ mod tests {
 
     #[test]
     fn constants_match_the_contract_lists() {
-        assert_eq!(IMAGE_EXTENSIONS, &[".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tiff"]);
+        assert_eq!(
+            IMAGE_EXTENSIONS,
+            &[".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tiff"]
+        );
         assert_eq!(VIDEO_EXTENSIONS, &[".mp4", ".webm", ".avi", ".mov", ".mkv"]);
         assert_eq!(IMAGE_FORMATS, &["png", "jpg"]);
         assert_eq!(VIDEO_FORMATS, &["mp4", "mov", "gif"]);
@@ -437,7 +450,10 @@ mod tests {
         let mut p = base();
         p.model = String::new();
         let err = validate_params(dir.path(), &p, OutputKind::Image).unwrap_err();
-        assert_eq!(err, "Unknown model: realesrgan-x4plus-anime (installed: spanv2)");
+        assert_eq!(
+            err,
+            "Unknown model: realesrgan-x4plus-anime (installed: spanv2)"
+        );
     }
 
     #[test]
@@ -507,7 +523,12 @@ mod tests {
         let dir = fixture_dir();
         let mut p = base();
         p.scale = None;
-        assert_eq!(validate_params(dir.path(), &p, OutputKind::Image).unwrap().target_scale, Some(4.0));
+        assert_eq!(
+            validate_params(dir.path(), &p, OutputKind::Image)
+                .unwrap()
+                .target_scale,
+            Some(4.0)
+        );
 
         for ok in [0.1, 1.0, 2.5, 4.0, 8.0] {
             p.scale = Some(ok);
@@ -522,23 +543,39 @@ mod tests {
         let err = validate_params(dir.path(), &p, OutputKind::Image).unwrap_err();
         assert_eq!(err, "scale: Value must be <= 8.0");
         p.scale = Some(0.0);
-        assert_eq!(validate_params(dir.path(), &p, OutputKind::Image).unwrap_err(), "scale: Value must be >= 0.1");
+        assert_eq!(
+            validate_params(dir.path(), &p, OutputKind::Image).unwrap_err(),
+            "scale: Value must be >= 0.1"
+        );
         p.scale = Some(-2.0);
-        assert_eq!(validate_params(dir.path(), &p, OutputKind::Image).unwrap_err(), "scale: Value must be >= 0.1");
+        assert_eq!(
+            validate_params(dir.path(), &p, OutputKind::Image).unwrap_err(),
+            "scale: Value must be >= 0.1"
+        );
     }
 
     #[test]
     fn non_finite_scale_and_mix_ratio_are_rejected() {
         let dir = fixture_dir();
         let mut p = base();
-        for (v, repr) in [(f64::NAN, "nan"), (f64::INFINITY, "inf"), (f64::NEG_INFINITY, "-inf")] {
+        for (v, repr) in [
+            (f64::NAN, "nan"),
+            (f64::INFINITY, "inf"),
+            (f64::NEG_INFINITY, "-inf"),
+        ] {
             p.scale = Some(v);
             let err = validate_params(dir.path(), &p, OutputKind::Image).unwrap_err();
-            assert_eq!(err, format!("scale: Value must be a finite number, got: {repr}"));
+            assert_eq!(
+                err,
+                format!("scale: Value must be a finite number, got: {repr}")
+            );
             p.scale = None;
             p.mix_ratio = v;
             let err = validate_params(dir.path(), &p, OutputKind::Image).unwrap_err();
-            assert_eq!(err, format!("mix_ratio: Value must be a finite number, got: {repr}"));
+            assert_eq!(
+                err,
+                format!("mix_ratio: Value must be a finite number, got: {repr}")
+            );
             p.mix_ratio = 0.5;
         }
     }
@@ -549,7 +586,12 @@ mod tests {
         let mut p = base();
         for ok in [0.0, 0.25, 0.5, 1.0] {
             p.mix_ratio = ok;
-            assert_eq!(validate_params(dir.path(), &p, OutputKind::Image).unwrap().mix_ratio, ok);
+            assert_eq!(
+                validate_params(dir.path(), &p, OutputKind::Image)
+                    .unwrap()
+                    .mix_ratio,
+                ok
+            );
         }
         p.mix_ratio = -0.01;
         assert_eq!(
@@ -631,11 +673,26 @@ mod tests {
         let dir = fixture_dir();
         let mut p = base();
         p.output_format = String::new();
-        assert_eq!(validate_params(dir.path(), &p, OutputKind::Image).unwrap().output_format, "png");
+        assert_eq!(
+            validate_params(dir.path(), &p, OutputKind::Image)
+                .unwrap()
+                .output_format,
+            "png"
+        );
         p.output_format = "PNG".into();
-        assert_eq!(validate_params(dir.path(), &p, OutputKind::Image).unwrap().output_format, "png");
+        assert_eq!(
+            validate_params(dir.path(), &p, OutputKind::Image)
+                .unwrap()
+                .output_format,
+            "png"
+        );
         p.output_format = "  JpG ".into();
-        assert_eq!(validate_params(dir.path(), &p, OutputKind::Image).unwrap().output_format, "jpg");
+        assert_eq!(
+            validate_params(dir.path(), &p, OutputKind::Image)
+                .unwrap()
+                .output_format,
+            "jpg"
+        );
         p.output_format = "webp".into();
         assert_eq!(
             validate_params(dir.path(), &p, OutputKind::Image).unwrap_err(),
@@ -658,11 +715,21 @@ mod tests {
         let dir = fixture_dir();
         let mut p = base();
         p.output_format = String::new();
-        assert_eq!(validate_params(dir.path(), &p, OutputKind::Video).unwrap().output_format, "mp4");
+        assert_eq!(
+            validate_params(dir.path(), &p, OutputKind::Video)
+                .unwrap()
+                .output_format,
+            "mp4"
+        );
         for f in ["mp4", "MOV", " gif "] {
             p.output_format = f.into();
             let expected = f.trim().to_lowercase();
-            assert_eq!(validate_params(dir.path(), &p, OutputKind::Video).unwrap().output_format, expected);
+            assert_eq!(
+                validate_params(dir.path(), &p, OutputKind::Video)
+                    .unwrap()
+                    .output_format,
+                expected
+            );
         }
         p.output_format = "png".into();
         assert_eq!(
@@ -678,11 +745,28 @@ mod tests {
 
     #[test]
     fn is_image_and_video_paths_case_insensitive_and_strict() {
-        for name in ["a.jpg", "a.JPEG", "a.png", "a.WEBP", "a.bmp", "a.tiff", "dir.v1/a.PNG", "archive.tar.png"] {
+        for name in [
+            "a.jpg",
+            "a.JPEG",
+            "a.png",
+            "a.WEBP",
+            "a.bmp",
+            "a.tiff",
+            "dir.v1/a.PNG",
+            "archive.tar.png",
+        ] {
             assert!(is_image_path(Path::new(name)), "{name}");
             assert!(!is_video_path(Path::new(name)), "{name}");
         }
-        for name in ["a.gif", "a.tif", "a.jpe", "a", "a.png.bak", ".png", "a.param"] {
+        for name in [
+            "a.gif",
+            "a.tif",
+            "a.jpe",
+            "a",
+            "a.png.bak",
+            ".png",
+            "a.param",
+        ] {
             assert!(!is_image_path(Path::new(name)), "{name}");
         }
         for name in ["a.mp4", "a.WEBM", "a.avi", "a.MOV", "a.mkv", "dir/a.Mp4"] {
@@ -858,13 +942,18 @@ mod tests {
         let mut zero = p.clone();
         zero.final_h = Some(0);
         assert!(!zero.is_dimension());
-        let scale_mode = ParsedParams { target_scale: Some(4.0), final_w: None, final_h: None, ..p };
+        let scale_mode = ParsedParams {
+            target_scale: Some(4.0),
+            final_w: None,
+            final_h: None,
+            ..p
+        };
         assert!(!scale_mode.is_dimension());
     }
 
     #[test]
     fn parsed_params_result_filename_delegates_to_naming_rules() {
-        let input = Path::new("C:\\pics\\My.Photo.JPG");
+        let input = Path::new("pics/My.Photo.JPG");
         let scale = ParsedParams {
             model: "m".into(),
             model2: None,

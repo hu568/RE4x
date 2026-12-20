@@ -258,14 +258,20 @@ mod tests {
 
     #[test]
     fn py_title_matches_python_examples() {
-        assert_eq!(py_title("realesrgan x4plus anime"), "Realesrgan X4Plus Anime");
+        assert_eq!(
+            py_title("realesrgan x4plus anime"),
+            "Realesrgan X4Plus Anime"
+        );
         // str.title() keeps punctuation and upper-cases the letter after it.
         assert_eq!(py_title("model2-v2"), "Model2-V2");
         assert_eq!(py_title("under_score"), "Under_Score");
         assert_eq!(py_title("VERY-UPPER"), "Very-Upper");
         assert_eq!(py_title("mixed-CASE-name"), "Mixed-Case-Name");
         // The display-name fallback replaces dashes with spaces before title().
-        assert_eq!(py_title(&"my-cool-model".replace('-', " ")), "My Cool Model");
+        assert_eq!(
+            py_title(&"my-cool-model".replace('-', " ")),
+            "My Cool Model"
+        );
         assert_eq!(py_title(""), "");
     }
 
@@ -274,7 +280,10 @@ mod tests {
         let dir = tempdir().unwrap();
         let missing = dir.path().join("does-not-exist");
         assert!(list_models(&missing).is_empty());
-        assert_eq!(resolve_model_param(&missing, "realesrgan-x4plus-anime"), None);
+        assert_eq!(
+            resolve_model_param(&missing, "realesrgan-x4plus-anime"),
+            None
+        );
         assert_eq!(default_model_name(&[]), None);
     }
 
@@ -397,7 +406,10 @@ mod tests {
 
         let dir = make_dir(&["spanv2.param", "realesrgan-x4plus.param"]);
         let models = list_models(dir.path());
-        assert_eq!(default_model_name(&models).as_deref(), Some("realesrgan-x4plus"));
+        assert_eq!(
+            default_model_name(&models).as_deref(),
+            Some("realesrgan-x4plus")
+        );
 
         assert_eq!(default_model_name(&[]), None);
     }
@@ -420,17 +432,29 @@ mod tests {
         ]);
         let p = dir.path();
         // -x4 wins over -x5 and any other variant.
-        assert_eq!(resolve_model_param(p, "realesr-animevideov3").as_deref(), Some("realesr-animevideov3-x4"));
+        assert_eq!(
+            resolve_model_param(p, "realesr-animevideov3").as_deref(),
+            Some("realesr-animevideov3-x4")
+        );
         // No x4: highest numeric variant.
-        assert_eq!(resolve_model_param(p, "only-low").as_deref(), Some("only-low-x3"));
+        assert_eq!(
+            resolve_model_param(p, "only-low").as_deref(),
+            Some("only-low-x3")
+        );
         assert_eq!(resolve_model_param(p, "high").as_deref(), Some("high-x10"));
         // Exact file wins over an existing -x4 variant.
         assert_eq!(resolve_model_param(p, "exact").as_deref(), Some("exact"));
         // Exact stem itself still resolves to itself.
-        assert_eq!(resolve_model_param(p, "exact-x4").as_deref(), Some("exact-x4"));
+        assert_eq!(
+            resolve_model_param(p, "exact-x4").as_deref(),
+            Some("exact-x4")
+        );
         // "other-exact" has its own x8 variant; a different base name must
         // not pick it up through the `-x` prefix.
-        assert_eq!(resolve_model_param(p, "other-exact").as_deref(), Some("other-exact-x8"));
+        assert_eq!(
+            resolve_model_param(p, "other-exact").as_deref(),
+            Some("other-exact-x8")
+        );
         assert_eq!(resolve_model_param(p, "other"), None);
         // No file matches.
         assert_eq!(resolve_model_param(p, "ghost"), None);
@@ -445,7 +469,10 @@ mod tests {
             "narrow-x2extra.param",
             "narrow-xabc.param",
         ]);
-        assert_eq!(resolve_model_param(dir.path(), "narrow").as_deref(), Some("narrow-x2"));
+        assert_eq!(
+            resolve_model_param(dir.path(), "narrow").as_deref(),
+            Some("narrow-x2")
+        );
         // Prefix must not bleed into a different base name.
         assert_eq!(resolve_model_param(dir.path(), "narro"), None);
         // A directory with the exact name is not a file.
@@ -457,7 +484,10 @@ mod tests {
     #[test]
     fn resolve_zero_padded_x04_follows_old_constructed_stem() {
         let dir = make_dir(&["pad-x04.param"]);
-        assert_eq!(resolve_model_param(dir.path(), "pad").as_deref(), Some("pad-x4"));
+        assert_eq!(
+            resolve_model_param(dir.path(), "pad").as_deref(),
+            Some("pad-x4")
+        );
     }
 
     #[test]

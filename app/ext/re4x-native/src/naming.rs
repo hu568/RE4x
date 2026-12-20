@@ -13,7 +13,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::params::{video_result_name, ParsedParams};
+use crate::params::{ParsedParams, video_result_name};
 
 /// 32 lowercase hex characters, the equivalent of `uuid.uuid4().hex`.
 pub fn random_hex32() -> String {
@@ -108,7 +108,11 @@ pub fn temp_4x_path(tmp_dir: &Path) -> PathBuf {
 /// fall back to `png` when empty.
 fn normalize_ext(ext: &str) -> String {
     let cleaned = ext.trim().trim_start_matches('.').to_ascii_lowercase();
-    if cleaned.is_empty() { "png".to_string() } else { cleaned }
+    if cleaned.is_empty() {
+        "png".to_string()
+    } else {
+        cleaned
+    }
 }
 
 /// `TMP/dim_<32hex>.<ext>`: staged result before the crop/contain resize.
@@ -163,7 +167,9 @@ mod tests {
     }
 
     fn is_hex32(s: &str) -> bool {
-        s.len() == 32 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        s.len() == 32
+            && s.bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
     }
 
     #[test]
@@ -188,45 +194,93 @@ mod tests {
     #[test]
     fn scale_mode_result_filename_truncates_and_defaults_to_2() {
         let input = Path::new("dir/photo.png");
-        assert_eq!(result_filename(input, &parsed(Some(2.0), None, None, "png")), "photo_x2.png");
+        assert_eq!(
+            result_filename(input, &parsed(Some(2.0), None, None, "png")),
+            "photo_x2.png"
+        );
         // int(2.9) truncates toward zero, it does not round up.
-        assert_eq!(result_filename(input, &parsed(Some(2.9), None, None, "png")), "photo_x2.png");
-        assert_eq!(result_filename(input, &parsed(Some(3.999), None, None, "jpg")), "photo_x3.jpg");
-        assert_eq!(result_filename(input, &parsed(Some(8.0), None, None, "jpg")), "photo_x8.jpg");
-        assert_eq!(result_filename(input, &parsed(Some(0.1), None, None, "png")), "photo_x0.png");
+        assert_eq!(
+            result_filename(input, &parsed(Some(2.9), None, None, "png")),
+            "photo_x2.png"
+        );
+        assert_eq!(
+            result_filename(input, &parsed(Some(3.999), None, None, "jpg")),
+            "photo_x3.jpg"
+        );
+        assert_eq!(
+            result_filename(input, &parsed(Some(8.0), None, None, "jpg")),
+            "photo_x8.jpg"
+        );
+        assert_eq!(
+            result_filename(input, &parsed(Some(0.1), None, None, "png")),
+            "photo_x0.png"
+        );
         // "target_scale or 2": None / 0.0 / non-finite -> 2.
-        assert_eq!(result_filename(input, &parsed(None, None, None, "png")), "photo_x2.png");
-        assert_eq!(result_filename(input, &parsed(Some(0.0), None, None, "png")), "photo_x2.png");
-        assert_eq!(result_filename(input, &parsed(Some(f64::NAN), None, None, "png")), "photo_x2.png");
+        assert_eq!(
+            result_filename(input, &parsed(None, None, None, "png")),
+            "photo_x2.png"
+        );
+        assert_eq!(
+            result_filename(input, &parsed(Some(0.0), None, None, "png")),
+            "photo_x2.png"
+        );
+        assert_eq!(
+            result_filename(input, &parsed(Some(f64::NAN), None, None, "png")),
+            "photo_x2.png"
+        );
         // Python int() truncates toward zero for negatives too.
-        assert_eq!(result_filename(input, &parsed(Some(-1.9), None, None, "png")), "photo_x-1.png");
+        assert_eq!(
+            result_filename(input, &parsed(Some(-1.9), None, None, "png")),
+            "photo_x-1.png"
+        );
         // Not exactly "jpg" -> png extension.
-        assert_eq!(result_filename(input, &parsed(Some(2.0), None, None, "webp")), "photo_x2.png");
+        assert_eq!(
+            result_filename(input, &parsed(Some(2.0), None, None, "webp")),
+            "photo_x2.png"
+        );
     }
 
     #[test]
     fn dimension_mode_result_filename() {
-        let input = Path::new("C:\\pics\\photo.webp");
-        assert_eq!(result_filename(input, &parsed(None, Some(800), Some(600), "png")), "photo_800x600.png");
-        assert_eq!(result_filename(input, &parsed(None, Some(1920), Some(1080), "jpg")), "photo_1920x1080.jpg");
+        let input = Path::new("pics/photo.webp");
+        assert_eq!(
+            result_filename(input, &parsed(None, Some(800), Some(600), "png")),
+            "photo_800x600.png"
+        );
+        assert_eq!(
+            result_filename(input, &parsed(None, Some(1920), Some(1080), "jpg")),
+            "photo_1920x1080.jpg"
+        );
         // Both dimensions must be positive to be dimension mode; otherwise the
         // scale branch applies (with its default 2).
-        assert_eq!(result_filename(input, &parsed(None, Some(800), Some(0), "png")), "photo_x2.png");
-        assert_eq!(result_filename(input, &parsed(None, Some(800), None, "png")), "photo_x2.png");
+        assert_eq!(
+            result_filename(input, &parsed(None, Some(800), Some(0), "png")),
+            "photo_x2.png"
+        );
+        assert_eq!(
+            result_filename(input, &parsed(None, Some(800), None, "png")),
+            "photo_x2.png"
+        );
     }
 
     #[test]
     fn stem_handling_matches_python_splitext() {
         let p = parsed(Some(4.0), None, None, "png");
         assert_eq!(result_filename(Path::new("a.b.c.png"), &p), "a.b.c_x4.png");
-        assert_eq!(result_filename(Path::new("dir/.hidden.png"), &p), ".hidden_x4.png");
+        assert_eq!(
+            result_filename(Path::new("dir/.hidden.png"), &p),
+            ".hidden_x4.png"
+        );
         // splitext(".png") -> (".png", ""): no extension to strip.
         assert_eq!(result_filename(Path::new(".png"), &p), ".png_x4.png");
         // splitext("a..b") -> ("a.", ".b").
         assert_eq!(result_filename(Path::new("a..b"), &p), "a._x4.png");
         // Uppercase extension is stripped as well.
         assert_eq!(result_filename(Path::new("PHOTO.JPG"), &p), "PHOTO_x4.png");
-        assert_eq!(result_filename(Path::new("sub/dir/中文 名字.png"), &p), "中文 名字_x4.png");
+        assert_eq!(
+            result_filename(Path::new("sub/dir/中文 名字.png"), &p),
+            "中文 名字_x4.png"
+        );
     }
 
     #[test]
@@ -237,12 +291,22 @@ mod tests {
         let png = single_output_path(&root, "png");
         assert_eq!(png.parent(), Some(root.join("single").as_path()));
         let name = png.file_name().unwrap().to_str().unwrap();
-        let hex = name.strip_prefix("out_").and_then(|s| s.strip_suffix(".png")).unwrap();
+        let hex = name
+            .strip_prefix("out_")
+            .and_then(|s| s.strip_suffix(".png"))
+            .unwrap();
         assert!(is_hex32(hex), "{name}");
         let jpg = single_output_path(&root, "jpg");
         assert_eq!(jpg.extension().unwrap(), "jpg");
         let other = single_output_path(&root, "jpg");
-        assert!(other.file_name().unwrap().to_str().unwrap().starts_with("out_"));
+        assert!(
+            other
+                .file_name()
+                .unwrap()
+                .to_str()
+                .unwrap()
+                .starts_with("out_")
+        );
         assert_ne!(jpg, other);
         // Helpers are pure: nothing was created.
         assert!(!root.exists());
@@ -251,11 +315,16 @@ mod tests {
     #[test]
     fn results_and_batch_paths() {
         let root = Path::new("some/TMP");
-        assert_eq!(results_dir(root, "0123abcd"), root.join("results").join("0123abcd"));
+        assert_eq!(
+            results_dir(root, "0123abcd"),
+            root.join("results").join("0123abcd")
+        );
         let params = parsed(None, Some(640), Some(480), "jpg");
         assert_eq!(
             batch_output_path(root, "deadbeef", Path::new("in/My Pic.png"), &params),
-            root.join("results").join("deadbeef").join("My Pic_640x480.jpg")
+            root.join("results")
+                .join("deadbeef")
+                .join("My Pic_640x480.jpg")
         );
         let params = parsed(Some(2.5), None, None, "png");
         assert_eq!(
@@ -289,13 +358,19 @@ mod tests {
         let p = temp_4x_path(&root);
         assert_eq!(p.parent(), Some(root.as_path()));
         let name = p.file_name().unwrap().to_str().unwrap();
-        let hex = name.strip_prefix("pipe4x_").and_then(|s| s.strip_suffix(".png")).unwrap();
+        let hex = name
+            .strip_prefix("pipe4x_")
+            .and_then(|s| s.strip_suffix(".png"))
+            .unwrap();
         assert!(is_hex32(hex), "{name}");
         assert_ne!(temp_4x_path(&root), p);
 
         let p = dim_temp_path(&root, "jpg");
         let name = p.file_name().unwrap().to_str().unwrap();
-        let hex = name.strip_prefix("dim_").and_then(|s| s.strip_suffix(".jpg")).unwrap();
+        let hex = name
+            .strip_prefix("dim_")
+            .and_then(|s| s.strip_suffix(".jpg"))
+            .unwrap();
         assert!(is_hex32(hex), "{name}");
 
         let p = dim_temp_path(&root, ".PNG");
@@ -306,10 +381,16 @@ mod tests {
         assert_eq!(p.extension().unwrap(), "jpg");
         assert_ne!(dim_temp_path(&root, "png"), dim_temp_path(&root, "png"));
 
-        for (path, prefix) in [(&stage1_temp_path(&root), "stg1_"), (&stage2_temp_path(&root), "stg2_")] {
+        for (path, prefix) in [
+            (&stage1_temp_path(&root), "stg1_"),
+            (&stage2_temp_path(&root), "stg2_"),
+        ] {
             assert_eq!(path.parent(), Some(root.as_path()));
             let name = path.file_name().unwrap().to_str().unwrap();
-            let hex = name.strip_prefix(prefix).and_then(|s| s.strip_suffix(".png")).unwrap();
+            let hex = name
+                .strip_prefix(prefix)
+                .and_then(|s| s.strip_suffix(".png"))
+                .unwrap();
             assert!(is_hex32(hex), "{name}");
         }
         assert_ne!(stage1_temp_path(&root), stage2_temp_path(&root));
@@ -321,9 +402,18 @@ mod tests {
     #[test]
     fn frame_directories_per_task() {
         let root = Path::new("TMP");
-        assert_eq!(frames_dir(root, "a1b2c3d4"), root.join("frames").join("a1b2c3d4"));
-        assert_eq!(out_frames_dir(root, "a1b2c3d4"), root.join("out_frames").join("a1b2c3d4"));
-        assert_eq!(frames_4x_dir(root, "a1b2c3d4"), root.join("frames_4x").join("a1b2c3d4"));
+        assert_eq!(
+            frames_dir(root, "a1b2c3d4"),
+            root.join("frames").join("a1b2c3d4")
+        );
+        assert_eq!(
+            out_frames_dir(root, "a1b2c3d4"),
+            root.join("out_frames").join("a1b2c3d4")
+        );
+        assert_eq!(
+            frames_4x_dir(root, "a1b2c3d4"),
+            root.join("frames_4x").join("a1b2c3d4")
+        );
     }
 
     #[test]
@@ -344,6 +434,9 @@ mod tests {
         };
         let params = crate::params::validate_params(dir.path(), &raw, OutputKind::Image).unwrap();
         assert_eq!(params.model, "spanv2");
-        assert_eq!(result_filename(Path::new("x/input.png"), &params), "input_x3.jpg");
+        assert_eq!(
+            result_filename(Path::new("x/input.png"), &params),
+            "input_x3.jpg"
+        );
     }
 }
