@@ -450,18 +450,33 @@ export function SettingsPanel() {
             </View>
           )}
         </If>
-        <SettingCard
-          title="混合第二模型"
-          desc="可选，两个模型的放大结果按比例混合"
-          testID="setting-second"
-        >
-          <SecondModelCombobox />
-        </SettingCard>
-        <If when={secondModel() !== ""}>
+        {/* Video tasks only run the primary model, so the shared image-page
+            second-model choices are hidden here (not cleared) and a hint says why. */}
+        <If when={page() !== "clip"}>
+          {() => (
+            <SettingCard
+              title="混合第二模型"
+              desc="可选，两个模型的放大结果按比例混合"
+              testID="setting-second"
+            >
+              <SecondModelCombobox />
+            </SettingCard>
+          )}
+        </If>
+        <If when={page() !== "clip" && secondModel() !== ""}>
           {() => (
             <SettingCard title="混合比例" desc="0 = 纯模型 1，1 = 纯模型 2" testID="setting-mix">
               <MixSlider />
             </SettingCard>
+          )}
+        </If>
+        <If when={page() === "clip"}>
+          {() => (
+            <SettingCard
+              title="视频仅使用第一模型"
+              desc="视频放大不支持第二模型与混合比例；切回图片页可继续使用原有的混合设置。"
+              testID="setting-video-single-model"
+            />
           )}
         </If>
         <SettingCard

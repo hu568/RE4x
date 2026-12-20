@@ -21,6 +21,13 @@ export const APP_INFO: AppInfo = {
   videoFormats: ["mp4", "mov", "gif"],
 };
 
+/** The same metadata as a Unix backend reports it: the log path is relative to
+ *  the app root and written with `/` separators. */
+export const APP_INFO_LINUX: AppInfo = {
+  ...APP_INFO,
+  logRelativePath: "logs/sd-enhance.log",
+};
+
 export const MODELS: ModelInfo[] = [
   { name: "realesrgan-x4plus-anime", displayName: "R-ESRGAN 4x+ Anime", maxScale: 4, description: "动漫图片" },
   { name: "realesrgan-x4plus", displayName: "R-ESRGAN 4x+", maxScale: 4, description: "通用图片" },
@@ -176,12 +183,16 @@ export function makeFakes(overrides?: {
   return fake;
 }
 
-/** A result card fixture. */
+/** A result card fixture. The default path is Windows-shaped; Linux tests
+ *  pass their own POSIX path as the second argument. */
 export function result(filename: string, path = "C:\\Users\\me\\AppData\\Local\\Temp\\out\\" + filename): TaskResult {
   return { path, filename };
 }
 
-/** Options for open() shared by every test: desktop window, fixed size, manual clock. */
+/** Options for open() shared by every test: desktop window, fixed size, manual
+ *  clock. The platform defaults to `"windows"` for the existing Windows-shaped
+ *  fixtures; pass `{ platform: "linux" }` in `extra` to run the same app and
+ *  fakes as the Linux desktop (POSIX parsing, `platform.os === "linux"`). */
 export function openOptions(fake: Fakes, extra?: Record<string, unknown>): any {
   return {
     width: 1120,

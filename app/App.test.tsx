@@ -163,13 +163,30 @@ test("shared settings survive page switches; the model is picked from the combob
   expect(value(app, "model-input")).toBe("SPANV2（高效细节增强）");
   expect(value(app, "dim-width")).toBe("800");
   expect(app.shows("id:crop-switch")).toBe(true);
+  expect(app.shows("id:setting-second")).toBe(true);
+  expect(value(app, "second-model-input")).toBe("R-ESRGAN 4x+");
   expect(app.shows("id:mix-slider")).toBe(true);
+  expect(showsText(app, "0.50")).toBe(true);
   await app.press("id:nav-clip");
   expect(value(app, "model-input")).toBe("SPANV2（高效细节增强）");
   expect(value(app, "dim-height")).toBe("600");
+  // Video only uses the primary model: the second-model and mix controls are
+  // hidden (not cleared) and a hint explains why.
+  expect(app.shows("id:setting-second")).toBe(false);
+  expect(app.shows("id:second-model-input")).toBe(false);
+  expect(app.shows("id:setting-mix")).toBe(false);
+  expect(app.shows("id:mix-slider")).toBe(false);
+  expect(showsText(app, "0.50")).toBe(false);
+  expect(app.shows("id:setting-video-single-model")).toBe(true);
+  expect(showsText(app, "视频仅使用第一模型")).toBe(true);
+  expect(showsText(app, "视频放大不支持第二模型与混合比例；切回图片页可继续使用原有的混合设置。")).toBe(true);
+  await app.press("id:nav-single");
+  // Returning to an image page restores the shared second model and mix ratio.
+  expect(app.shows("id:setting-video-single-model")).toBe(false);
+  expect(app.shows("id:setting-second")).toBe(true);
   expect(value(app, "second-model-input")).toBe("R-ESRGAN 4x+");
   expect(app.shows("id:mix-slider")).toBe(true);
-  await app.press("id:nav-single");
+  expect(showsText(app, "0.50")).toBe(true);
   // Going back to scale mode shows the slider with its retained 4.0x value.
   await app.press("id:mode-scale");
   expect(app.shows("id:scale-slider")).toBe(true);
@@ -608,7 +625,17 @@ test("video uses its own slot (never the single-image slot) and submits MP4", as
   await app.press("id:submit-btn");
   expect(fake.callCount("submitVideo")).toBe(1);
   expect(fake.calls.submitVideo[0][0]).toBe(vid("clip.mp4"));
-  expect(fake.calls.submitVideo[0][1].outputFormat).toBe("mp4");
+  // A video request is single-model: it never carries the image blend settings.
+  expect(fake.calls.submitVideo[0][1]).toEqual({
+    model: "realesrgan-x4plus-anime",
+    secondModel: null,
+    mixRatio: 0,
+    outputFormat: "mp4",
+    scale: 4,
+    width: null,
+    height: null,
+    crop: false,
+  });
   await app.clock!.runFor(500);
   expect(app.shows("id:result-card-0")).toBe(true);
 
@@ -623,6 +650,62 @@ test("video uses its own slot (never the single-image slot) and submits MP4", as
   await app.press("id:submit-btn");
   expect(fake.callCount("submitSingle")).toBe(1);
   expect(fake.calls.submitSingle[0][0]).toBe(pic("cat.png"));
+  await app.clock!.runFor(500);
+});
+
+test("video never sends the image page's second model or blend ratio, and returning restores both", async () => {
+  const { app, fake } = await boot();
+  // On an image page: choose a second model; the shared mix ratio is its 0.50 default.
+  await app.press("id:second-model-input");
+  await app.press("text:R-ESRGAN 4x+");
+  expect(value(app, "second-model-input")).toBe("R-ESRGAN 4x+");
+  expect(app.shows("id:mix-slider")).toBe(true);
+  expect(showsText(app, "0.50")).toBe(true);
+
+  // Video page: both blend controls disappear behind the single-model hint.
+  await app.press("id:nav-clip");
+  expect(app.shows("id:setting-second")).toBe(false);
+  expect(app.shows("id:second-model-input")).toBe(false);
+  expect(app.shows("id:setting-mix")).toBe(false);
+  expect(app.shows("id:mix-slider")).toBe(false);
+  expect(showsText(app, "0.50")).toBe(false);
+  expect(app.shows("id:setting-video-single-model")).toBe(true);
+  expect(showsText(app, "视频仅使用第一模型")).toBe(true);
+
+  // Submit a video while the image page still holds R-ESRGAN 4x+ (and mix 0.50):
+  // the request must be pure model 1, with no second model or blend ratio.
+  fake.opts.pickVideoQueue = [vid("clip.mp4")];
+  await app.press("id:video-pick");
+  fake.opts.taskQueue = [
+    snapshot("vid00002", { status: "succeeded", stage: "done", progress: 100, results: [result("output.mp4", "C:" + BS + "TMP" + BS + "results" + BS + "vid00002" + BS + "output.mp4")] }),
+  ];
+  await app.press("id:submit-btn");
+  const videoParams = fake.calls.submitVideo[0][1];
+  expect(videoParams.model).toBe("realesrgan-x4plus-anime");
+  expect(videoParams.secondModel).toBeNull();
+  expect(videoParams.mixRatio).toBe(0);
+  expect(videoParams.outputFormat).toBe("mp4");
+  await app.clock!.runFor(500);
+  expect(app.shows("id:result-card-0")).toBe(true);
+
+  // Back on an image page the shared second model and 0.50 mix ratio are intact,
+  // and an image submission still sends them so image blending is unchanged.
+  await app.press("id:nav-single");
+  expect(app.shows("id:setting-video-single-model")).toBe(false);
+  expect(app.shows("id:setting-second")).toBe(true);
+  expect(app.shows("id:setting-mix")).toBe(true);
+  expect(value(app, "second-model-input")).toBe("R-ESRGAN 4x+");
+  expect(app.shows("id:mix-slider")).toBe(true);
+  expect(showsText(app, "0.50")).toBe(true);
+  fake.opts.pickImagesQueue = [[pic("cat.png")]];
+  await app.press("id:single-pick");
+  fake.opts.taskQueue = [snapshot("single03", { status: "succeeded", stage: "done", progress: 100, results: [result("cat_4x.png")] })];
+  await app.press("id:submit-btn");
+  const imageParams = fake.calls.submitSingle[0][1];
+  expect(imageParams.model).toBe("realesrgan-x4plus-anime");
+  expect(imageParams.secondModel).toBe("realesrgan-x4plus");
+  expect(imageParams.mixRatio).toBe(0.5);
+  expect(imageParams.outputFormat).toBe("png");
   await app.clock!.runFor(500);
 });
 
@@ -700,22 +783,22 @@ test("a missing model blocks submission with a warning", async () => {
 
 test("startup issues are shown as an error InfoBar and warnings as a warning", async () => {
   const bad = await boot({
-    startup: { ok: false, issues: ["缺少推理引擎 tools/realesrgan-ncnn-vulkan.exe", "未找到任何模型文件"], warnings: ["ffprobe 不存在，视频信息将从 ffmpeg 输出解析"] },
+    startup: { ok: false, issues: ["未找到可用的 realesrgan 滤镜（请检查 ffmpeg 是否启用该滤镜）", "未找到任何模型文件"], warnings: ["存在未配对的模型文件"] },
   });
   expect(bad.app.shows("id:infobar")).toBe(true);
   expect(showsText(bad.app, "启动检查未通过")).toBe(true);
-  expect(containsText(bad.app, "缺少推理引擎 tools/realesrgan-ncnn-vulkan.exe")).toBe(true);
+  expect(containsText(bad.app, "未找到可用的 realesrgan 滤镜（请检查 ffmpeg 是否启用该滤镜）")).toBe(true);
   expect(containsText(bad.app, "未找到任何模型文件")).toBe(true);
-  expect(containsText(bad.app, "ffprobe 不存在，视频信息将从 ffmpeg 输出解析")).toBe(true);
+  expect(containsText(bad.app, "存在未配对的模型文件")).toBe(true);
   // The app is still usable (no crash): the shell rendered.
   expect(bad.app.shows("id:submit-btn")).toBe(true);
 
   const warned = await boot({
-    startup: { ok: true, issues: [], warnings: ["可选组件 ffprobe.exe 未找到"] },
+    startup: { ok: true, issues: [], warnings: ["存在未配对的模型文件（只有 .param 或只有 .bin）"] },
   });
   expect(warned.app.shows("id:infobar")).toBe(true);
   expect(showsText(warned.app, "启动检查")).toBe(true);
-  expect(showsText(warned.app, "可选组件 ffprobe.exe 未找到")).toBe(true);
+  expect(showsText(warned.app, "存在未配对的模型文件（只有 .param 或只有 .bin）")).toBe(true);
 });
 
 test("layout: the window opens at 1120×780, the nav is 236 wide and the content fills the rest", async () => {
