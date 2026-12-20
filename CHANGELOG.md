@@ -1,5 +1,48 @@
 # Changelog
 
+## 未发布（目标 v3.1.0）
+
+> 本轮为 filter-only 单引擎与 Linux 支持改造。日期：开发中（不写发布日期；本地验收包，尚未创建 GitHub Release）。
+
+### ✨ 新功能
+
+- **filter-only 单一推理路径**：图片（单张、批量、目录批量、尺寸 contain/cover、双模型混合）与视频（单遍滤镜、尺寸模式、MP4/MOV/GIF；固定只用第一模型）统一走 **ffmpeg 内嵌 realesrgan 滤镜（Real-ESRGAN · ncnn-Vulkan），模型固定 4x 后由 ffmpeg 缩放到目标倍率**。删除独立 `realesrgan-ncnn-vulkan` 引擎适配、启动自检的引擎必需检查、图片引擎调用以及视频抽帧回退；缺滤镜/缺 ffmpeg 时在 Preparing 阶段直接给出可操作中文错误，不创建结果目录、不跑回退。模型 `.param/.bin` 不重编、两平台共用。
+- **滤镜补齐透明通道与像素格式**：带 alpha 的输入（RGBA/BGRA/ARGB/ABGR/YUVA420P/422P/444P 等）走 RGBA 四通道路径——输入先经 swscale 写入**按行对齐的 RGBA staging 缓冲**（行 stride 取 64 字节对齐，兼容 swscale SIMD 越界写），再**逐行 memcpy 打包**成 stride=w×4 的紧致 RGBA 交给引擎；RGB 走模型、alpha 由引擎内置 GPU bicubic 4x 单独放大（与旧独立引擎等价）。**输出侧** swscale 按协商后的 `outlink->format`（而非 `in->format`）构建并写入 outlink 分配的帧，转回带 alpha 的协商输出格式；不透明格式保持 3 通道 BGR24 路径（align=1 紧致行）。Windows 最终候选实测 18/18：RGBA PNG/TIFF、无损 RGBA WebP、LA 的 alpha 与旧引擎逐像素 max diff=0，RGB max diff≤3；有损 RGBA WebP alpha max diff=1（RGB 差异来自解码器）。16-bit PNG 自动降 8-bit（RGBA64 保留 alpha）、灰度/LA 正常、BMP/TIFF/WebP/JPEG 自动协商；调色板 PNG 的 tRNS 透明仍按旧行为丢弃（旧引擎 WIC 同样输出不透明 RGB）。CAPI 的 `realesrgan_process`/`realesrgan_process_rgba` 统一各平台通道契约并处理 R/B 适配，修复 Linux 红蓝交换。
+- **Linux x86_64 支持（本地验收目标）**：Rust `re4x-native` 平台适配——`paths` 按平台解析工具名（Linux `tools/ffmpeg`、可选 `tools/ffprobe`）与日志相对路径（Linux `logs/sd-enhance.log`）；Unix 子进程自成进程组，超时/主动终止/关窗 `shutdown` 对整组 `SIGKILL`（含孙进程）；`xdg-open` 打开结果/所在文件夹/日志文件夹（带早退退出码错误与僵尸回收）；启动自检改探测 ffmpeg 是否内置 `realesrgan` 滤镜；rfd 对话框在 Linux 走 XDG Desktop Portal（不引入 GTK3 依赖）。
+- **Linux 构建工具链**：新增 `ffmpeg-realesrgan/linux/build-linux.sh`——在 Ubuntu 24.04（WSL2 x86_64）上无需 root 准备 nasm/libvulkan-dev/libx264-dev/zlib1g-dev 私有 sysroot、静态构建 ncnn+glslang（Vulkan、无 OpenMP）、取 pristine FFmpeg n9.0 并编出内置 `realesrgan` 滤镜的 Linux `ffmpeg`，校验滤镜注册、打印大小/sha256/`ldd`，可 `--stage` 暂存为 `tools/linux/ffmpeg`；`build_filter.sh` 在 Linux 上自动转调该脚本。
+- **TSX 界面跨平台**：拖拽 `file:` URI 按 `platform.os` 解析，Linux/POSIX 保留 `/` 并正确解码空格/Unicode 的文件 URL 与裸绝对路径，Windows 规则不变；「关于」文案改为 filter-only 口径、日志代码片字体回退到系统等宽字体。
+- **视频页只保留第一模型**：视频页不再显示第二模型/混合比例控件（这两个设置只对图片任务有意义），改为显示「视频仅使用第一模型」提示；视频提交固定 `secondModel=null`、`mixRatio=0`，不做 blend。图片页的混合设置在切到视频页时隐藏但不失效，切回后恢复。无头 UI 用例新增对应用例。
+- **xtask 跨平台打包与冒烟**：`package`/`smoke` 支持 `--target windows|linux`（默认宿主平台）。产物按平台+架构命名并互不覆盖：Windows `release/RE4x-SD-Enhance-v<ver>-windows-<arch>/` + `.zip`；Linux `release/RE4x-SD-Enhance-v<ver>-linux-<arch>/` + `.tar.gz`（纯 Rust tar+gzip，主程序与 `tools/ffmpeg` 置执行位）。NSH 输出隔离为 `release/.nsh-out` 与 `release/.nsh-out-linux`。Linux 主程序按真实 NSH 输出命名 **`RE4xSDEnhance`**（去空格）定位（去空格名 → `.desktop` 的 `Exec=` 名 → 原显示名回退；不重命名 NSH 输出；Windows 仍 `<Name>.exe`）。tools 清单按 target 校验：Windows 只带 `ffmpeg.exe`+models（不含独立引擎与 `vcomp140.dll`），Linux 只带 `tools/ffmpeg`+models（不含任何 `.exe/.dll`）；发行树审计拒绝混入另一平台或已退役工具。Linux 冒烟用无扩展名可执行文件、`PATH=/usr/bin:/bin`、读 `/proc/<pid>/fd` 与 `/proc/net/tcp{,6}` 检查 LISTEN，并按进程组 `SIGTERM→SIGKILL` 清理；`--extreme`/`--upx` 仅 Windows。
+- **极小/退化输入稳健化**：滤镜对任一维小于 `prepadding+1`（默认模型 11、spanv2 17）的输入，按边缘复制 pad 到该阈值跑推理后裁回原区域，消除上游镜像公式在极小维度越界导致的 1x1 全黑与颜色垃圾值；两维均达标的正常输入仍走原快路径、输出与修复前逐字节一致。极小图（<8px）的颜色为模型固有语义，不承诺“正确”（旧独立引擎亦同）。
+- **媒体输出失败保护**：图片与视频的最终输出改为同目录唯一临时文件 `<stem>.<32hex>.part.<ext>`，整条管线成功后 `fs::rename` 原子替换目标；失败/超时只清理本次临时文件，不再删除或覆盖输出目录中同名的旧结果，也不遗留 `output.<fmt>` 半件。
+- **Linux 归档权限归一化**：WSL DrvFS 会把暂存文件全部报告为 0777；tar.gz 不再继承该权限，主程序与 `tools/ffmpeg` 固定 0755，其余文档、模型与数据文件固定 0644，避免整个包 world-writable 且文档带执行位。
+- **体积**：Windows 包不再携带独立引擎（6,682,624 B）与其专属 `vcomp140.dll`（212,920 B）；原始未压缩字节合计减少约 6,895,544 B，实际归档差值与新发行体积以本地验收打包实测为准。工具最终：Windows `ffmpeg.exe` 20,944,384 B、Linux `ffmpeg` 20,847,024 B（未压缩；归档压缩后体积以最终验收包实测为准）。
+
+### 🛠 修复
+
+- **GPU 推理回归（评审 H-1）**：filter-only 切换后旧的引擎级全局 GPU 锁消失，可能并发拉起多个 Vulkan 推理进程；现恢复进程级 `GPU_LOCK` 串行锁，`upscale_image` 与 `single_pass_video` 的整个 ffmpeg 子进程生命周期持锁（探测、resize、crop、blend 不持锁），带诊断计数与可观察串行测试。
+- **`.tiff` 输入必失败（评审 H-2）**：旧后端接受 `.tiff` 但 Rust 文件头解析只认 PNG/JPEG/GIF/BMP/WebP；现只读解析经典 TIFF（小端/大端首 IFD 的 ImageWidth/ImageLength；BigTIFF 不支持、畸形返回失败不 panic），并补真实 TIFF 管线测试。
+- **替换 ffmpeg 后仍失败（评审 M-2）**：滤镜探测不再永久缓存阴性结果，阳性结果绑定 ffmpeg 文件的 (len, mtime) 指纹；原地替换 ffmpeg 后下一次调用重探，无需重启。
+- **滤镜参数转义不全（评审 L-1）**：`filter_escape` 改为 ffmpeg 两层转义（选项层反斜杠、单引号、冒号；滤镜图层再处理反斜杠、单引号、`[`、`]`、`,`、`;`），模型名含这些字符时滤镜图不再被破坏。
+- **双模型 ratio 极值写出错误格式（评审 M-1）**：`mix_ratio=1` + `.jpg` 输出曾把暂存 PNG 字节原样复制成 `.jpg`；现 `ffmpeg::blend` 的透传仅在同扩展名时直接复制，不同扩展名（暂存 PNG → JPG 等）经 ffmpeg 正确重编码为目标格式；`mix_ratio=0` 仍在管线层跳过第二模型。
+- **滤镜丢 alpha**：旧内嵌滤镜只把输入转 BGR24 三通道再转回，透明 PNG/WebP 的 alpha 被丢弃；现按输入是否带 alpha 选择 RGBA 四道路径，透明输出与旧独立引擎等价（透明用例 max diff=0）。
+- **Linux 拖放不可用**：`fileUriToPath` 原写死 Windows 规则，`file:///home/me/a.png` 被转成反斜杠相对路径、裸 `/home/me/a.png` 返回 null；现按平台解析 POSIX 路径，单图/批量/视频页拖放与预览恢复正常。
+- **滤镜缺失时静默回退**：旧版无滤镜会回退到独立引擎/抽帧；现直接报可操作错误，不会出现「结果看似成功但流程已退化」。
+- **Linux 路径/工具名写死 `.exe`、反斜杠日志路径**：工具名、`AppInfo.logRelativePath` 按平台生成；Windows 保持 `.exe` 与 `logs\sd-enhance.log`。
+- **「关于」页面过期描述**：移除独立 `realesrgan-ncnn-vulkan` 引擎与两步管线文案，改为统一的滤镜口径；日志代码片字体在 Linux 有可用等宽回退。
+
+### 📜 合规
+
+- `tools/` 载荷变更：独立引擎与 `vcomp140.dll` 移出 Windows 发行清单（dumpbin 实测 `vcomp140.dll` 仅被旧独立引擎导入，`ffmpeg.exe` 与主程序均不导入）；模型文件不变。两份 tools 哈希基线已由 lead 同步重建为 **10 项**（Windows `tools/ffmpeg.exe`、Linux `tools/linux/ffmpeg`、8 个模型文件；不含独立引擎与 `vcomp140.dll`）；`xtask` 打包按 target 校验源与落盘，未通过拒绝出包。
+- Linux 运行时所需的系统库由系统提供，不随包分发：真实 `nsh package --target linux` 产物中的 runner `RE4xSDEnhance` 经 `ldd` 实测链接 GTK 4（`libgtk-4.so.1`）、Pango/pangocairo、cairo、harfbuzz、fontconfig、gdk_pixbuf、epoxy、X11/xcb 与 Wayland 客户端库、`libvulkan.so.1`、libstdc++ 等，**不含 WebKitGTK**（本应用不用 WebView；NSH 官方通用运行清单列的 GTK 4.14+/Pango/WebKitGTK 6.0/glibc 2.39+ 中，WebKitGTK 实测不是本包要求）。另需 `xdg-utils`（`xdg-open`）与 `xdg-desktop-portal` + GTK backend（文件对话框）。`ffmpeg` 自身只动态依赖系统 libc/libm/libvulkan。
+- 第三方组件许可不变：Native Shell / NSH (Apache-2.0)、Real-ESRGAN (BSD-3)、FFmpeg (LGPL/GPL)、ncnn (BSD-3)、glslang (BSD-3)、RE+SPANV2 (NTIRE2026)。应用本身仍不发起网络请求、不监听端口。
+
+### 验证边界（如实）
+
+- 已验证（Windows 最终候选）：`xtask test` **217 tests：215 passed / 0 failed / 2 skipped**（Rust lib 139 + `tests/real_assets` 31 + TSX 无头 UI 45；2 skipped 为 `#[ignore]` 用例（手工 parity 等）），`xtask` 自身 unit 16 + CLI 16 通过，`nsh check app` 通过（`No type errors in app`）。滤镜 alpha/像素格式 **18/18 PASS**、极小输入 `test_small_input.py` **16/16 PASS**（`tools/ffmpeg.exe` 20,944,384 B，SHA-256 `7f7eb12d872c6895ac9c4940f627634ead76abc8baf419cc171589aae9124063`）。用户提供的两张真实 128×128 RGBA PNG 在 2x/4x 下各 4/4 通过（alpha 0–255、透明角与主体保留）。最终 Windows 实包还经真实 UI 打开文件对话框、预览并处理 227771.png 4x，输出 512×512 RGBA、透明角为 0，关于页显示 v3.1.0，关窗退出正常。TSX 无头 UI 45 passed（App 21 + dialogs 13 + drop 7 + platform 4，其中 Linux 语义用例为 `platform:"linux"` 无头模拟）。早期构建上的 lib 132 / real_assets 16 记录已由最终候选的 139 / 31 取代（历史记录）。
+- **Linux 实测（lavapipe 软件 Vulkan）**：`tools/linux/ffmpeg` 最终暂存（20,847,024 B，SHA-256 `7974daf9502ec65ab1bca32d90b7fd20c580934b11f9a291041f397ed6adfbb8`，已用 `build-linux.sh --rebuild-ncnn --stage` 实际构建并暂存，含 alpha/像素格式补丁与极小/退化输入修复）在 WSL2 Ubuntu 24.04.3 的 lavapipe 上 `test_filter_alpha.py` **18/18 PASS**、`test_small_input.py` **16/16 PASS**；同一对真实 128×128 RGBA PNG 在 2x/4x 下各 4/4 通过（alpha 0–255、透明角与主体保留）；`ldd` 仅 libc/libm/libmvec/libvulkan.so.1/ld-linux 等。Linux Rust lib **142 passed / 1 ignored**、`tests/real_assets` **31/31 PASS**（串行 5027.74 s）、`nsh check app`、xtask **unit 16 + CLI 19**、最终 19 文件实包与 WSLg `xtask smoke` 均通过；实包内 FFmpeg 对同一对透明 PNG 的 2x/4x 也为 4/4。**Dozen 硬件 Vulkan 后端推理数值正确但退出阶段仍 SIGSEGV/core dump（rc=139），不能写成硬件通过**；硬件后端与 Linux 最终冻结版结论以 `PLAN/linux-build-report.md` 为准。13:02 的旧二进制 17/18（swscale SIMD 写穿紧致缓冲）已由当前 18/18 取代。
+- 范围边界/待验收：Xvfb 下的原生 GTK GUI 脚本**不是**四条原生测试全部 PASS（最后窗口关闭后测试 driver 报 `host left`，不等同于 Rust 崩溃）；真实桌面会话中的 rfd 文件对话框、拖放、`xdg-open` 打开/定位/日志文件夹、剪贴板、主题渲染尚未验收；Linux 侧 Rust 真实资产、完整应用打包与真实 WSLg 冒烟已完成上述实测；最终 Windows `.zip` 与 Linux `.tar.gz` 均已生成并回读校验，最终大小/SHA-256 记录于 `PLAN/final-integration-report.md`。
+
 ## v3.0.0 (2026-12-19)
 
 ### ✨ 新功能

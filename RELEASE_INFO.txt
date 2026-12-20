@@ -1,6 +1,6 @@
 ================================================================
   RE4x SD Enhance — 便携式 AI 图片/视频放大工具包
-  v3.0.0 — 桌面应用版（Native Shell + Rust）
+  v3.1.0 — 桌面应用版（Native Shell + Rust，filter-only + Linux）
 ================================================================
 
 项目主页:
@@ -18,17 +18,59 @@
   严禁用于任何商业倒卖行为。
   如您为此软件付费，请即要求退款并举报。
 
-运行环境:
-  Windows 10/11 x64。无需安装、无需 Python/Node、无需 .NET 或 WebView2。
-  解压后双击根目录的 "RE4x SD Enhance.exe" 即用；程序不联网、不占端口。
+本包说明:
+  RE4x SD Enhance 为桌面应用（Native Shell + Rust），图片与视频统一使用
+  ffmpeg 内嵌 realesrgan 滤镜（Real-ESRGAN · ncnn-Vulkan），模型固定 4x
+  后由 ffmpeg 缩放到目标倍率。不再需要独立的 realesrgan-ncnn-vulkan 引擎，
+  也不再携带其专属运行库 vcomp140.dll。
+  本发行说明随 Windows 与 Linux 两个平台的本地验收包共用（各自归档名带
+  平台与架构标识），请以您所下载压缩包内的实际文件为准。
+  健壮性说明：极小黑边输入（任一边小于模型感受野阈值，默认 11、spanv2 17）
+  会按边缘复制补边后再裁回，正常尺寸不受影响；图片/视频最终输出先写临时
+  .part 文件、成功后再原子替换，失败不会删除或覆盖输出目录里同名的旧结果。
 
-目录结构:
-  RE4x SD Enhance.exe   主程序
-  nsh/                  NSH 运行时、应用 bundle 与资源（勿删）
-  tools/                引擎、ffmpeg 与模型
-    ffmpeg.exe / realesrgan-ncnn-vulkan.exe / vcomp140.dll / models/
-  README.md / LICENSE / RELEASE_INFO.txt / CHANGELOG.md
-  首次运行自动生成 TMP/（缓存与结果）与 logs/（logs/sd-enhance.log，每日轮转保留 7 天）
+运行环境:
+  Windows 10/11 x64：无需安装、无需 Python/Node、无需 .NET 或 WebView2。
+    解压后双击根目录的 "RE4x SD Enhance.exe" 即用。推理使用系统
+    vulkan-1.dll 与可用的 GPU 驱动；程序不联网、不占端口。
+  Linux x86_64（Ubuntu 24.04 或更新，glibc 2.39+）：
+    解压后运行根目录无扩展名的主程序 "RE4xSDEnhance"（NSH 去空格命名；
+    桌面入口 Exec=RE4xSDEnhance）。实际运行依赖（真实 nsh package 产物
+    RE4xSDEnhance 的 ldd 实测）：GTK 4.14+ 与 Pango/Cairo 等桌面栈
+    （Ubuntu/Debian 包 libgtk-4-1 及其依赖）、X11 或 Wayland 显示服务、
+    Vulkan loader 与可用 GPU 驱动/ICD（如 libvulkan1 + mesa-vulkan-drivers；
+    无 GPU 时可用 lavapipe 软件 Vulkan，性能较低）。本应用不使用 WebView，
+    runner 的 ldd 不含 WebKitGTK；NSH 通用运行清单列的 WebKitGTK 6.0
+    （libwebkitgtk-6.0-4）实测不是本包的要求。结果「打开 / 所在文件夹 /
+    打开日志文件夹」需要 xdg-utils（xdg-open）；原生文件对话框需要
+    xdg-desktop-portal 与 GTK backend（GNOME 桌面通常自带）。不需要 GTK3、
+    Python/Node，不联网、不占端口。Linux 原生 GTK 窗口在 Xvfb 虚拟显示下
+    已实测启动/中文渲染/日志 shutdown；真实桌面会话的对话框/拖放/xdg-open
+    等仍待验收（见开发报告 PLAN/）。
+
+目录结构（按平台）:
+  [Windows 包] RE4x-SD-Enhance-v<ver>-windows-x86_64/
+    RE4x SD Enhance.exe   主程序
+    nsh/                  NSH 运行时、应用 bundle 与资源（勿删）
+    tools/                运行时工具与模型
+      ffmpeg.exe          自构建 FFmpeg 9.0，内置 realesrgan 滤镜（唯一工具二进制）
+      models/             ncnn 模型 .param + .bin（两平台共用）
+    README.md / LICENSE / RELEASE_INFO.txt / CHANGELOG.md
+    docs/                 使用说明、开发、架构、测试与发布文档
+  [Linux 包] RE4x-SD-Enhance-v<ver>-linux-x86_64/
+    RE4xSDEnhance         NSH 生成的主程序（无扩展名，带执行位）
+    nsh/                  NSH 运行时所需的 bundle.nshc、app.json 等（勿删）
+    com.hu568.re4x.desktop / com.hu568.re4x.metainfo.xml / com.hu568.re4x.png
+                          NSH 生成的桌面入口（Exec=RE4xSDEnhance）、AppStream
+                          元数据与图标
+    tools/
+      ffmpeg               Linux 自构建 FFmpeg 9.0，内置 realesrgan 滤镜（带执行位）
+      models/              ncnn 模型 .param + .bin（两平台共用）
+    README.md / LICENSE / RELEASE_INFO.txt / CHANGELOG.md
+    docs/                 使用说明、开发、架构、测试与发布文档
+  首次运行自动生成 TMP/（缓存与结果）与 logs/（运行日志：Windows 为
+  logs\sd-enhance.log，Linux 为 logs/sd-enhance.log，每日轮转保留 7 天）。
+  旧独立引擎 realesrgan-ncnn-vulkan(.exe) 与 vcomp140.dll 已不在发行包内。
 
 第三方组件:
   - Native Shell (NSH)  (Apache-2.0)     https://nsh.dev
@@ -37,5 +79,7 @@
   - ncnn                (BSD-3-Clause)   https://github.com/Tencent/ncnn
   - glslang             (BSD-3-Clause)   https://github.com/KhronosGroup/glslang
   - RE+SPANV2           (详见 engine-src/LICENSE)  NTIRE2026 高效超分引擎/模型
+  系统提供的运行库（如 GTK 4、Pango、Vulkan loader、xdg-utils）
+  不随本包分发，遵循各自许可。
 
 ================================================================
