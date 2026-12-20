@@ -1,0 +1,6 @@
+-rw-r--r-- 1 dministrator dministrator     3308 Dec 20 12:47 /home/dministrator/re4x-linux-build/ncnn-build/glslang/OGLCompilersDLL/libOGLCompiler.a
+-rw-r--r-- 1 dministrator dministrator  1038634 Dec 20 12:47 /home/dministrator/re4x-linux-build/ncnn-build/glslang/SPIRV/libSPIRV.a
+-rw-r--r-- 1 dministrator dministrator    24634 Dec 20 12:47 /home/dministrator/re4x-linux-build/ncnn-build/glslang/glslang/libGenericCodeGen.a
+-rw-r--r-- 1 dministrator dministrator  4065276 Dec 20 12:47 /home/dministrator/re4x-linux-build/ncnn-build/glslang/glslang/libMachineIndependent.a
+-rw-r--r-- 1 dministrator dministrator    31734 Dec 20 12:47 /home/dministrator/re4x-linux-build/ncnn-build/glslang/glslang/libglslang.a
+-rw-r--r-- 1 dministrator dministrator 15140164 Dec 20 12:48 /home/dministrator/re4x-linux-build/ncnn-build/src/libncnn.a
