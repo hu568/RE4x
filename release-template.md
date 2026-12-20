@@ -12,8 +12,7 @@ RE4x GitHub Release 说明模板（与历史 Release 格式一致）
      没有 issue 时省略括号链接
 3. 「✨ 新特性」「📦 使用方法」「⚖️ 许可」三个小节是固定段落，每次原样保留
    （新特性段落若跨版本有变化，随版本更新其内容，但保留这三个小节标题与顺序）
-4. 发行包由仓库根目录的 xtask 按平台生成（完整构建需在对应宿主上执行；
-   本轮 v3.1.0 目标为本地验收包，不创建 GitHub Release）：
+4. 发行包由仓库根目录的 xtask 按平台生成（完整构建需在对应宿主上执行）：
      cargo run --manifest-path xtask/Cargo.toml -- package --target windows
    → release/RE4x-SD-Enhance-{{TAG}}-windows-x86_64/ 与同名 .zip
      cargo run --manifest-path xtask/Cargo.toml -- package --target linux   # Linux/WSL 宿主
