@@ -15,6 +15,15 @@
 #
 # Output: tools/ffmpeg.exe (previous binary backed up to tools/ffmpeg.exe.bak)
 set -e
+
+# Linux: no MSYS2/ucrt64 here. Dispatch to the native Linux toolchain build
+# (private-prefix ncnn/glslang/x264/zlib + FFmpeg n9.0; see linux/build-linux.sh
+# and PLAN/linux-build-report.md). Windows/MSYS2 keeps the original flow below.
+if [ "$(uname -s)" = "Linux" ]; then
+    SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+    exec bash "$SCRIPT_DIR/linux/build-linux.sh" "$@"
+fi
+
 export MSYSTEM=UCRT64
 export PATH=/ucrt64/bin:/c/Program\ Files/CMake/bin:$PATH
 
