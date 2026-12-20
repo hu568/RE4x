@@ -1,0 +1,37 @@
+Input #0, image2, from '/home/dministrator/re4x-linux-build/out/channels/rgb_asym_64x32.png':
+  Duration: 00:00:00.04, start: 0.000000, bitrate: 24 kb/s
+  Stream #0:0: Video: png, rgb24(pc, gbr/unknown/unknown), 64x32, 25 fps, 25 tbr, 25 tbn
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  queueC=1[8]  queueG=0[4]  queueT=0[4]
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  bugsbn1=0  bugbilz=0  bugcopc=0  bugihfa=0
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  fp16-p/s/a=1/1/1  int8-p/s/a=1/0/0
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  subgroup=32  basic=1  vote=1  ballot=1  shuffle=1
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  queueC=1[8]  queueG=0[4]  queueT=0[4]
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  bugsbn1=0  bugbilz=0  bugcopc=0  bugihfa=0
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  fp16-p/s/a=1/1/1  int8-p/s/a=1/0/0
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  subgroup=16  basic=1  vote=1  ballot=1  shuffle=1
+[Parsed_realesrgan_0 @ 0x6031e9b6a380] realesrgan: model 'realesrgan-x4plus-anime' loaded from '/mnt/d/CODE/RE4x/tools/models', output scale 4x, gpuid=1
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> png (native))
+Press [q] to stop, [?] for help
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  queueC=1[8]  queueG=0[4]  queueT=0[4]
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  bugsbn1=0  bugbilz=0  bugcopc=0  bugihfa=0
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  fp16-p/s/a=1/1/1  int8-p/s/a=1/0/0
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  subgroup=32  basic=1  vote=1  ballot=1  shuffle=1
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  queueC=1[8]  queueG=0[4]  queueT=0[4]
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  bugsbn1=0  bugbilz=0  bugcopc=0  bugihfa=0
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  fp16-p/s/a=1/1/1  int8-p/s/a=1/0/0
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  subgroup=16  basic=1  vote=1  ballot=1  shuffle=1
+[Parsed_realesrgan_0 @ 0x746328002040] realesrgan: model 'realesrgan-x4plus-anime' loaded from '/mnt/d/CODE/RE4x/tools/models', output scale 4x, gpuid=1
+Output #0, image2, to '/home/dministrator/re4x-linux-build/out/dozen-final/rgb_gpu1_intel.png':
+  Metadata:
+    encoder         : Lavf63.1.100
+  Stream #0:0: Video: png, rgb24(pc, gbr/unknown/unknown, progressive), 256x128, q=2-31, 200 kb/s, 25 fps, 25 tbn
+    Metadata:
+      encoder         : Lavc63.1.100 png
+[image2 @ 0x6031e9b67a00] The specified filename '/home/dministrator/re4x-linux-build/out/dozen-final/rgb_gpu1_intel.png' does not contain an image sequence pattern or a pattern is invalid.
+[image2 @ 0x6031e9b67a00] Use a pattern such as %03d for an image sequence or use the -update option (with -frames:v 1 if needed) to write a single image.
+timeout: the monitored command dumped core

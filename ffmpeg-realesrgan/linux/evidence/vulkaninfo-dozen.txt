@@ -1,0 +1,6 @@
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+WARNING: [../src/microsoft/vulkan/dzn_device.c:2188] Code 0 : VK_ERROR_INITIALIZATION_FAILED
+ERROR: [Loader Message] Code 0 : terminator_CreateDevice: Failed in ICD libvulkan_dzn.so vkCreateDevice call
+ERROR: [Loader Message] Code 0 : vkCreateDevice:  Failed to create device chain.
+ERROR at ./vulkaninfo/./vulkaninfo.h:1588:vkCreateDevice failed with ERROR_INITIALIZATION_FAILED
