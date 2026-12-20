@@ -1,0 +1,28 @@
+ffmpeg : /mnt/d/CODE/RE4x/tools/linux/ffmpeg
+version: ffmpeg version 9.0 Copyright (c) 2000-2026 the FFmpeg developers
+filter : .. realesrgan        V->V       (null)
+models : /mnt/d/CODE/RE4x/tools/models  model=realesrgan-x4plus-anime
+workdir: /home/dministrator/re4x-linux-build/out/filter-alpha-linux-candidate
+----------------------------------------------------------------------------------------------------
+[PASS] png_rgb24                    in=rgb24 out=RGB   alpha_opaque=ok; rgb_quadrants=ok
+[PASS] png_rgba_gradient            in=rgba out=RGBA  alpha_gradient=ok; rgb_quadrants=ok
+[PASS] png_rgba_checker             in=rgba out=RGBA  alpha_checker=ok; rgb_quadrants=ok
+[PASS] png_la_gray_alpha            in=ya8 out=RGBA  alpha_gradient=ok; grayscale=ok
+[PASS] bmp_bgr24                    in=bgr24 out=RGB   alpha_opaque=ok; rgb_quadrants=ok
+[PASS] bmp_bgra                     in=bgra out=RGBA  alpha_gradient=ok; rgb_quadrants=ok
+[PASS] tiff_rgb24                   in=rgb24 out=RGB   alpha_opaque=ok; rgb_quadrants=ok
+[PASS] tiff_rgba                    in=rgba out=RGBA  alpha_gradient=ok; rgb_quadrants=ok
+[PASS] webp_argb_opaque             in=argb out=RGBA  alpha_opaque=ok; rgb_quadrants=ok
+[PASS] webp_argb_lossless_alpha     in=argb out=RGBA  alpha_gradient=ok; rgb_quadrants=ok
+[PASS] webp_yuva420p_lossy_alpha    in=yuva420p out=RGBA  alpha_gradient=ok; rgb_quadrants=ok
+[PASS] png_rgb48be                  in=rgb48be out=RGB   alpha_opaque=ok; rgb_quadrants=ok
+[PASS] png_rgba64be                 in=rgba64be out=RGBA  alpha_gradient=ok; rgb_quadrants=ok
+[PASS] png_gray8                    in=gray out=L     alpha_opaque=ok
+[PASS] png_gray16be                 in=gray16be out=L     alpha_opaque=ok
+[PASS] png_pal8                     in=pal8 out=RGB   alpha_opaque=ok; rgb_quadrants=ok
+[PASS] png_pal8_trns                in=pal8 out=RGB   alpha_opaque=ok; rgb_quadrants=ok
+[PASS] jpeg_yuvj420p                in=yuvj420p out=RGB   alpha_opaque=ok; rgb_quadrants=ok
+----------------------------------------------------------------------------------------------------
+SUMMARY: 18/18 cases passed (no baseline engine given)
+JSON report: /home/dministrator/re4x-linux-build/out/filter-alpha-linux-candidate.json
+WORKDIR=/home/dministrator/re4x-linux-build/out/filter-alpha-linux-candidate

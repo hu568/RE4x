@@ -1,0 +1,635 @@
+{
+  "generated_at": "2026-12-20T07:53:39.182265+00:00",
+  "platform": "linux",
+  "python": "3.12.3",
+  "ffmpeg": "/mnt/d/CODE/RE4x/tools/linux/ffmpeg",
+  "ffmpeg_version": "ffmpeg version 9.0 Copyright (c) 2000-2026 the FFmpeg developers",
+  "filter_line": ".. realesrgan        V->V       (null)",
+  "models": "/mnt/d/CODE/RE4x/tools/models",
+  "model": "realesrgan-x4plus-anime",
+  "baseline_engine": null,
+  "passed": 18,
+  "total": 18,
+  "cases": [
+    {
+      "name": "png_rgb24",
+      "passed": true,
+      "error": null,
+      "input_format": "rgb24",
+      "output_mode": "RGB",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=png negotiated/decoded=rgb24 expected=rgb24"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGB expected=RGB"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_opaque",
+          "ok": true,
+          "detail": "alpha range [255..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[240, 23, 14] TR(green)=[13, 215, 35] BL(blue)=[12, 50, 242] BR(orange)=[247, 149, 10]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "png_rgba_gradient",
+      "passed": true,
+      "error": null,
+      "input_format": "rgba",
+      "output_mode": "RGBA",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=png negotiated/decoded=rgba expected=rgba"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGBA expected=RGBA"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_gradient",
+          "ok": true,
+          "detail": "ends(tl,tr,bl,br)=(0, 255, 0, 255) mid=128 monotonic=True nonopaque=97.9% range[0..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[240, 23, 14] TR(green)=[13, 215, 35] BL(blue)=[12, 50, 242] BR(orange)=[247, 149, 10]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "png_rgba_checker",
+      "passed": true,
+      "error": null,
+      "input_format": "rgba",
+      "output_mode": "RGBA",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=png negotiated/decoded=rgba expected=rgba"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGBA expected=RGBA"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_checker",
+          "ok": true,
+          "detail": "has0=True has255=True intermediate=True nonopaque=65.3% range[0..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[240, 23, 14] TR(green)=[13, 215, 35] BL(blue)=[12, 50, 242] BR(orange)=[247, 149, 10]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "png_la_gray_alpha",
+      "passed": true,
+      "error": null,
+      "input_format": "ya8",
+      "output_mode": "RGBA",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=png negotiated/decoded=ya8 expected=ya8"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGBA expected=RGBA"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_gradient",
+          "ok": true,
+          "detail": "left=255 right=0 mid=126 monotonic=True nonopaque=97.9% range[0..255]"
+        },
+        {
+          "label": "grayscale",
+          "ok": true,
+          "detail": "samples=[63, 62, 64] [188, 187, 187]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "bmp_bgr24",
+      "passed": true,
+      "error": null,
+      "input_format": "bgr24",
+      "output_mode": "RGB",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=bmp negotiated/decoded=bgr24 expected=bgr24"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGB expected=RGB"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_opaque",
+          "ok": true,
+          "detail": "alpha range [255..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[240, 23, 14] TR(green)=[13, 215, 35] BL(blue)=[12, 50, 242] BR(orange)=[247, 149, 10]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "bmp_bgra",
+      "passed": true,
+      "error": null,
+      "input_format": "bgra",
+      "output_mode": "RGBA",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=bmp negotiated/decoded=bgra expected=bgra"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGBA expected=RGBA"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_gradient",
+          "ok": true,
+          "detail": "ends(tl,tr,bl,br)=(0, 255, 0, 255) mid=128 monotonic=True nonopaque=97.9% range[0..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[240, 23, 14] TR(green)=[13, 215, 35] BL(blue)=[12, 50, 242] BR(orange)=[247, 149, 10]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "tiff_rgb24",
+      "passed": true,
+      "error": null,
+      "input_format": "rgb24",
+      "output_mode": "RGB",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=tiff negotiated/decoded=rgb24 expected=rgb24"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGB expected=RGB"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_opaque",
+          "ok": true,
+          "detail": "alpha range [255..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[240, 23, 14] TR(green)=[13, 215, 35] BL(blue)=[12, 50, 242] BR(orange)=[247, 149, 10]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "tiff_rgba",
+      "passed": true,
+      "error": null,
+      "input_format": "rgba",
+      "output_mode": "RGBA",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=tiff negotiated/decoded=rgba expected=rgba"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGBA expected=RGBA"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_gradient",
+          "ok": true,
+          "detail": "ends(tl,tr,bl,br)=(0, 255, 0, 255) mid=128 monotonic=True nonopaque=97.9% range[0..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[240, 23, 14] TR(green)=[13, 215, 35] BL(blue)=[12, 50, 242] BR(orange)=[247, 149, 10]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "webp_argb_opaque",
+      "passed": true,
+      "error": null,
+      "input_format": "argb",
+      "output_mode": "RGBA",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=webp negotiated/decoded=argb expected=argb"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGBA expected=RGBA"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_opaque",
+          "ok": true,
+          "detail": "alpha range [255..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[240, 23, 14] TR(green)=[13, 215, 35] BL(blue)=[12, 50, 242] BR(orange)=[247, 149, 10]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "webp_argb_lossless_alpha",
+      "passed": true,
+      "error": null,
+      "input_format": "argb",
+      "output_mode": "RGBA",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=webp negotiated/decoded=argb expected=argb"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGBA expected=RGBA"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_gradient",
+          "ok": true,
+          "detail": "ends(tl,tr,bl,br)=(0, 255, 0, 255) mid=128 monotonic=True nonopaque=97.9% range[0..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[241, 19, 9] TR(green)=[13, 214, 35] BL(blue)=[7, 50, 245] BR(orange)=[247, 149, 10]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "webp_yuva420p_lossy_alpha",
+      "passed": true,
+      "error": null,
+      "input_format": "yuva420p",
+      "output_mode": "RGBA",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=webp negotiated/decoded=yuva420p expected=yuva420p"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGBA expected=RGBA"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_gradient",
+          "ok": true,
+          "detail": "ends(tl,tr,bl,br)=(0, 255, 0, 255) mid=129 monotonic=True nonopaque=96.9% range[0..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[240, 21, 13] TR(green)=[10, 212, 31] BL(blue)=[11, 47, 240] BR(orange)=[244, 145, 8]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "png_rgb48be",
+      "passed": true,
+      "error": null,
+      "input_format": "rgb48be",
+      "output_mode": "RGB",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=png negotiated/decoded=rgb48be expected=rgb48be"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGB expected=RGB"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_opaque",
+          "ok": true,
+          "detail": "alpha range [255..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[241, 23, 14] TR(green)=[13, 216, 35] BL(blue)=[12, 51, 244] BR(orange)=[248, 150, 10]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "png_rgba64be",
+      "passed": true,
+      "error": null,
+      "input_format": "rgba64be",
+      "output_mode": "RGBA",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=png negotiated/decoded=rgba64be expected=rgba64be"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGBA expected=RGBA"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_gradient",
+          "ok": true,
+          "detail": "ends(tl,tr,bl,br)=(0, 255, 0, 255) mid=129 monotonic=True nonopaque=97.9% range[0..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[241, 23, 14] TR(green)=[13, 216, 35] BL(blue)=[12, 51, 244] BR(orange)=[248, 150, 10]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "png_gray8",
+      "passed": true,
+      "error": null,
+      "input_format": "gray",
+      "output_mode": "L",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=png negotiated/decoded=gray expected=gray"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=L expected=L"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_opaque",
+          "ok": true,
+          "detail": "alpha range [255..255]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "png_gray16be",
+      "passed": true,
+      "error": null,
+      "input_format": "gray16be",
+      "output_mode": "L",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=png negotiated/decoded=gray16be expected=gray16be"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=L expected=L"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_opaque",
+          "ok": true,
+          "detail": "alpha range [255..255]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "png_pal8",
+      "passed": true,
+      "error": null,
+      "input_format": "pal8",
+      "output_mode": "RGB",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=png negotiated/decoded=pal8 expected=pal8"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGB expected=RGB"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_opaque",
+          "ok": true,
+          "detail": "alpha range [255..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[240, 22, 13] TR(green)=[13, 215, 35] BL(blue)=[8, 49, 242] BR(orange)=[247, 149, 10]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "png_pal8_trns",
+      "passed": true,
+      "error": null,
+      "input_format": "pal8",
+      "output_mode": "RGB",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=png negotiated/decoded=pal8 expected=pal8"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGB expected=RGB"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_opaque",
+          "ok": true,
+          "detail": "alpha range [255..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[240, 22, 13] TR(green)=[13, 215, 35] BL(blue)=[8, 49, 242] BR(orange)=[247, 149, 10]"
+        }
+      ],
+      "baseline": null
+    },
+    {
+      "name": "jpeg_yuvj420p",
+      "passed": true,
+      "error": null,
+      "input_format": "yuvj420p",
+      "output_mode": "RGB",
+      "checks": [
+        {
+          "label": "input_format",
+          "ok": true,
+          "detail": "decoder=mjpeg negotiated/decoded=yuvj420p expected=yuvj420p"
+        },
+        {
+          "label": "output_mode",
+          "ok": true,
+          "detail": "mode=RGB expected=RGB"
+        },
+        {
+          "label": "output_size",
+          "ok": true,
+          "detail": "size=(96, 96) expected=(96,96)"
+        },
+        {
+          "label": "alpha_opaque",
+          "ok": true,
+          "detail": "alpha range [255..255]"
+        },
+        {
+          "label": "rgb_quadrants",
+          "ok": true,
+          "detail": "TL(red)=[240, 22, 13] TR(green)=[13, 214, 35] BL(blue)=[12, 50, 240] BR(orange)=[247, 148, 11]"
+        }
+      ],
+      "baseline": null
+    }
+  ]
+}
