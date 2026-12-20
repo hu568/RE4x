@@ -115,14 +115,27 @@ export function filterByExtension(paths: readonly string[], list: readonly strin
   return paths.filter((p) => hasExtension(p, list));
 }
 
+/** How a platform writes local paths. Windows uses drive letters, UNC hosts
+ *  and backslashes; every other desktop platform uses POSIX `/` paths. */
+export type PathFlavor = "windows" | "posix";
+
 /** Parses a `file:` URI (or a plain absolute path, as some drag sources send)
- *  into a local filesystem path. `null` for URLs that are not local files. */
-export function fileUriToPath(uri: string): string | null {
+ *  into a local filesystem path for `flavor`. `null` for URLs that are not
+ *  local files. NSH's `onFileDrop` gives absolute `file:` URLs on every desktop
+ *  platform: `file:///C:/dir/a.png` on Windows, `file:///home/me/a.png` on Linux
+ *  and other POSIX systems, so the path must be parsed for the platform the app
+ *  runs on instead of assuming Windows separators. */
+export function fileUriToPath(uri: string, flavor: PathFlavor): string | null {
   const raw = String(uri ?? "").trim();
   if (!raw) return null;
   if (!/^file:/i.test(raw)) {
     // Not a file: URI. Accept a bare absolute path as a convenience.
-    if (/^[A-Za-z]:[\\/]/.test(raw) || raw.startsWith("\\\\")) return normalizeWindowsPath(raw);
+    if (flavor === "windows") {
+      if (/^[A-Za-z]:[\\/]/.test(raw) || raw.startsWith("\\\\")) return normalizePath(raw, flavor);
+      return null;
+    }
+    // POSIX: an absolute path starts with one slash (`//host/...` is not a local file).
+    if (raw.startsWith("/") && !raw.startsWith("//")) return raw;
     return null;
   }
   let rest = raw.slice(5);
@@ -130,20 +143,25 @@ export function fileUriToPath(uri: string): string | null {
   const cut = rest.search(/[?#]/);
   if (cut >= 0) rest = rest.slice(0, cut);
   let host = "";
-  if (rest.startsWith("///")) {
-    rest = rest.slice(3); // "///C:/dir/a.png" -> "C:/dir/a.png"
-  } else if (rest.startsWith("//")) {
+  if (rest.startsWith("//")) {
     rest = rest.slice(2);
     const slash = rest.indexOf("/");
-    if (slash >= 0) {
+    if (slash === 0) {
+      // "file:///path": the authority is empty and `rest` already holds the
+      // path's leading slash (e.g. "/C:/dir/a.png" or "/home/me/a.png").
+      host = "";
+    } else if (slash > 0) {
       host = rest.slice(0, slash);
       rest = rest.slice(slash + 1);
     } else {
       host = rest;
       rest = "";
     }
-    // "file://localhost/C:/..." is the local machine.
-    if (host.toLowerCase() === "localhost") host = "";
+    // "file://localhost/C:/..." and "file://localhost/home/..." name this machine.
+    if (host.toLowerCase() === "localhost") {
+      host = "";
+      rest = rest.length > 0 ? "/" + rest : "";
+    }
   }
   try {
     rest = decodeURIComponent(rest);
@@ -151,13 +169,16 @@ export function fileUriToPath(uri: string): string | null {
     // Keep the raw text when the percent escapes are malformed.
   }
   if (host.length > 0) {
-    // UNC path: file://server/share/file -> \\server\share\file
+    // A file on another host is not a local path on POSIX. Windows maps it to a UNC path.
+    if (flavor !== "windows") return null;
     return "\\\\" + host + "\\" + rest.replace(/\//g, "\\");
   }
-  return normalizeWindowsPath(rest);
+  if (!rest) return null;
+  return normalizePath(rest, flavor);
 }
 
-function normalizeWindowsPath(path: string): string {
+function normalizePath(path: string, flavor: PathFlavor): string {
+  if (flavor === "posix") return path; // keep `/` and file names exactly as decoded
   let p = String(path).trim().replace(/\//g, "\\");
   // "/C:/dir/file" -> "C:\dir\file"
   if (/^\\[A-Za-z]:/.test(p)) p = p.slice(1);

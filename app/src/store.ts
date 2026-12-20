@@ -1,6 +1,6 @@
 // App-wide state and the actions that change it. NSH components run once, so
 // everything that changes lives in signals here and is read in bindings.
-import { Clipboard, Storage, openUrl, setColorScheme, signal } from "nsh";
+import { Clipboard, Storage, openUrl, platform, setColorScheme, signal } from "nsh";
 import type {
   AppInfo,
   Backend,
@@ -14,6 +14,7 @@ import type {
 import { nativeBackend as backend } from "./backend";
 import {
   type PageId,
+  type PathFlavor,
   errorMessage,
   extensionHint,
   fileUriToPath,
@@ -292,9 +293,12 @@ export function handleFileDrop(event: FileDropEvent): void {
     return;
   }
   const uris = Array.isArray(event.uris) ? event.uris : [];
+  // NSH hands absolute `file:` URLs on every desktop: drive / UNC paths on
+  // Windows, POSIX `/` paths on Linux and macOS. Parse for the running platform.
+  const flavor: PathFlavor = platform.os === "windows" ? "windows" : "posix";
   const paths: string[] = [];
   for (const uri of uris) {
-    const path = fileUriToPath(String(uri));
+    const path = fileUriToPath(String(uri), flavor);
     if (path) paths.push(path);
   }
   if (current === "single") {
@@ -363,12 +367,17 @@ function buildParams(): { params?: UpscaleParams; error?: string } {
       return { error: "请输入有效的目标尺寸（宽、高均为正整数）。" };
     }
   }
-  const second = secondModel();
+  // Video tasks only use the primary model. Do not send the image page's
+  // second model / blend ratio with submitVideo: a video request is always
+  // single-model (secondModel null, mixRatio 0 = pure model 1). The image-page
+  // shared signals stay untouched so they are restored when switching back.
+  const isVideo = page() === "clip";
+  const second = isVideo ? "" : secondModel();
   return {
     params: {
       model: chosen,
       secondModel: second === "" ? null : second,
-      mixRatio: mixRatio(),
+      mixRatio: isVideo ? 0 : mixRatio(),
       outputFormat: outputFormat(),
       scale: dim ? null : scale(),
       width,
