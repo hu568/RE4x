@@ -1,0 +1,42 @@
+[aist#0:1/aac @ 0x64a3594a0380] Guessed Channel Layout: stereo
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/home/dministrator/re4x-linux-build/out/video/syn_av.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.100
+  Duration: 00:00:00.50, start: 0.000000, bitrate: 356 kb/s
+  Stream #0:0[0x1](und): Video: h264 (avc1 / 0x31637661), yuv420p(progressive), 64x32, 19 kb/s, 8 fps, 8 tbr, 16384 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.100 libx264
+  Stream #0:1[0x2](eng): Audio: aac (mp4a / 0x6134706D), 48000 Hz, stereo, 317 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+[0 llvmpipe (LLVM 21.1.8, 256 bits)]  queueC=0[1]  queueG=0[1]  queueT=0[1]
+[0 llvmpipe (LLVM 21.1.8, 256 bits)]  bugsbn1=0  bugbilz=0  bugcopc=0  bugihfa=0
+[0 llvmpipe (LLVM 21.1.8, 256 bits)]  fp16-p/s/a=1/1/1  int8-p/s/a=1/1/1
+[0 llvmpipe (LLVM 21.1.8, 256 bits)]  subgroup=8  basic=1  vote=1  ballot=1  shuffle=1
+[Parsed_realesrgan_0 @ 0x64a35949e800] realesrgan: model 'realesrgan-x4plus-anime' loaded from '/mnt/d/CODE/RE4x/tools/models', output scale 4x, gpuid=-1
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> gif (native))
+Press [q] to stop, [?] for help
+[0 llvmpipe (LLVM 21.1.8, 256 bits)]  queueC=0[1]  queueG=0[1]  queueT=0[1]
+[0 llvmpipe (LLVM 21.1.8, 256 bits)]  bugsbn1=0  bugbilz=0  bugcopc=0  bugihfa=0
+[0 llvmpipe (LLVM 21.1.8, 256 bits)]  fp16-p/s/a=1/1/1  int8-p/s/a=1/1/1
+[0 llvmpipe (LLVM 21.1.8, 256 bits)]  subgroup=8  basic=1  vote=1  ballot=1  shuffle=1
+[Parsed_realesrgan_0 @ 0x7c7954003900] realesrgan: model 'realesrgan-x4plus-anime' loaded from '/mnt/d/CODE/RE4x/tools/models', output scale 4x, gpuid=-1
+[Parsed_palettegen_4 @ 0x7c7954011580] 255(+1) colors generated out of 3457 colors; ratio=0.073763
+[Parsed_palettegen_4 @ 0x7c7954011580] Duped color: FFFCFCFA
+Output #0, gif, to '/home/dministrator/re4x-linux-build/out/video/final-singlepass/syn_2x.gif':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.100
+  Stream #0:0(und): Video: gif, pal8(pc, gbr/unknown/unknown, progressive), 128x64, q=2-31, 200 kb/s, 10 fps, 100 tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.100 gif
+      handler_name    : VideoHandler
+[out#0/gif @ 0x64a35946e600] video:12KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.160746%
+frame=    5 fps=1.5 q=-0.0 Lsize=      12KiB time=00:00:00.50 bitrate= 199.4kbits/s speed=0.146x elapsed=0:00:03.41    
