@@ -1,0 +1,31 @@
+=== final candidate: tools/linux/ffmpeg sha256
+9f1f577214cc7f270aef947d38f89135288d4802e8bbcd1efda93bdc780ca7f1  /mnt/d/CODE/RE4x/tools/linux/ffmpeg
+=== input: syn_av.mp4 (64x32, 8fps, 4 frames, H.264 yuv420p + AAC copied from test-data/onepiece_demo.mp4)
+bd74417d13cf8891c9f65e5ff844c18e3a6b53508a5cbccde5f295d8f953b44d  /home/dministrator/re4x-linux-build/out/video/syn_av.mp4
+-rw-r--r-- 1 dministrator dministrator 22270 Dec 20 12:57 /home/dministrator/re4x-linux-build/out/video/syn_av.mp4
+--- mp4 rc=0 elapsed=6s size=22760
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/home/dministrator/re4x-linux-build/out/video/final-singlepass/syn_2x.mp4':
+  Duration: 00:00:00.50, start: 0.000000, bitrate: 364 kb/s
+  Stream #0:0[0x1](und): Video: h264 (avc1 / 0x31637661), yuv420p(progressive), 128x64, 27 kb/s, 8 fps, 8 tbr, 16384 tbn (default)
+  Stream #0:1[0x2](eng): Audio: aac (mp4a / 0x6134706D), 48000 Hz, stereo, 317 kb/s (default)
+out_time_us=N/A
+progress=continue
+frame=4
+out_time_us=490667
+progress=end
+--- mov rc=0 elapsed=4s size=22811
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/home/dministrator/re4x-linux-build/out/video/final-singlepass/syn_2x.mov':
+  Duration: 00:00:00.50, start: 0.000000, bitrate: 364 kb/s
+  Stream #0:0[0x1]: Video: h264 (avc1 / 0x31637661), yuv420p(progressive), 128x64, 27 kb/s, 8 fps, 8 tbr, 16384 tbn (default)
+  Stream #0:1[0x2](eng): Audio: aac (mp4a / 0x6134706D), 48000 Hz, stereo, 317 kb/s (default)
+out_time_us=N/A
+progress=continue
+frame=4
+out_time_us=490667
+progress=end
+--- gif rc=0 elapsed=4s size=12462
+frame=5
+out_time_us=500000
+progress=end
+gif inspect: format GIF size (128, 64) frames 5 mode P
+frame0 samples: left (252, 0, 0) mid (1, 253, 0) right (0, 12, 252)
