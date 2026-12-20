@@ -46,7 +46,9 @@ function codeStyle(): TextStyle {
   return {
     color: p.text,
     fontSize: 12,
-    fontFamily: "Consolas",
+    // Windows keeps Consolas first; Linux/macOS fall back to the system
+    // monospace family instead of a missing Windows-only face.
+    fontFamily: "Consolas, ui-monospace, monospace",
     backgroundColor: p.codeBg,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -75,16 +77,18 @@ function AboutBody() {
         {aboutTitle()}
       </Text>
       <Text style={bodyTextStyle()}>
-        独立的 Stable Diffusion 图片后期处理工具。基于 Real-ESRGAN 的 realesrgan-ncnn-vulkan 引擎 +
-        ffmpeg 两步管线：模型固定 4x 放大 → ffmpeg 缩放到目标倍率。
+        独立的 Stable Diffusion 图片后期处理工具。图片与视频统一走 ffmpeg 内嵌的 realesrgan
+        滤镜（Real-ESRGAN · ncnn-Vulkan）：模型固定 4x 放大，再由 ffmpeg 缩放到目标倍率。
       </Text>
       <View style={{ gap: 4 }}>
-        <Bullet text="单张图片、批量、目录批量、视频单命令放大（无中间帧）" />
+        <Bullet text="单张图片、批量、目录批量、视频统一由内嵌 realesrgan 滤镜放大" />
         <Bullet text="支持 1–8x 比例放大或精确目标尺寸" />
         <Bullet text="支持双模型混合（ffmpeg blend）" />
         <Bullet text="本地处理，无需上传，无需联网" />
       </View>
-      <Text style={bodyTextStyle()}>引擎：realesrgan-ncnn-vulkan · 模型自动探测 tools/models/</Text>
+      <Text style={bodyTextStyle()}>
+        推理：ffmpeg 内嵌 realesrgan 滤镜（Real-ESRGAN · ncnn-Vulkan）· 模型自动探测 tools/models/
+      </Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4 }}>
         <Text style={strongTextStyle()}>GitHub 仓库：</Text>
         <LinkButton

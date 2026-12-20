@@ -26,21 +26,26 @@ function contains(app: App, text: string): boolean {
   return app.texts().some((t) => t.indexOf(text) >= 0);
 }
 
-test("About: title reads AppInfo.version, old copy, relative log path and no absolute path", async () => {
+test("About: title reads AppInfo.version, filter-only copy, relative log path and no absolute path", async () => {
   const { app } = await boot();
   expect(app.shows("id:about-title")).toBe(false);
   await app.press("id:nav-about");
   expect(app.shows("id:about-title")).toBe(true);
   expect(app.shows("id:about-dialog")).toBe(true);
   expect(has(app, "关于 SD Enhance v3.0.0")).toBe(true);
-  // Old copy: what the app is, what it does, engine and model detection.
+  // What the app is, what it does (ffmpeg's embedded filter), model detection.
   expect(contains(app, "Stable Diffusion")).toBe(true);
-  expect(contains(app, "realesrgan-ncnn-vulkan")).toBe(true);
-  expect(has(app, "单张图片、批量、目录批量、视频单命令放大（无中间帧）")).toBe(true);
+  expect(contains(app, "ffmpeg 内嵌的 realesrgan")).toBe(true);
+  expect(contains(app, "Real-ESRGAN · ncnn-Vulkan")).toBe(true);
+  expect(has(app, "单张图片、批量、目录批量、视频统一由内嵌 realesrgan 滤镜放大")).toBe(true);
   expect(has(app, "支持 1–8x 比例放大或精确目标尺寸")).toBe(true);
   expect(has(app, "支持双模型混合（ffmpeg blend）")).toBe(true);
   expect(has(app, "本地处理，无需上传，无需联网")).toBe(true);
   expect(contains(app, "模型自动探测 tools/models/")).toBe(true);
+  expect(contains(app, "推理：ffmpeg 内嵌 realesrgan 滤镜")).toBe(true);
+  // The old standalone-engine, two-step pipeline copy is gone under filter-only.
+  expect(contains(app, "realesrgan-ncnn-vulkan")).toBe(false);
+  expect(contains(app, "两步管线")).toBe(false);
   // Repository link from AppInfo (display form), copy button, log relative path.
   expect(has(app, REPO_DISPLAY)).toBe(true);
   expect(has(app, "复制链接")).toBe(true);

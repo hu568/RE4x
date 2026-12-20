@@ -1,7 +1,9 @@
 //! Native file dialogs (rfd) for the `Re4x` module.
 //!
-//! rfd shows a modal Win32 dialog and blocks its calling thread, so every
-//! dialog is executed on one of NSH runtime's blocking threads via
+//! rfd shows a native modal dialog: a Win32 dialog on Windows and an XDG
+//! desktop portal dialog on Linux/BSD (rfd's default xdg-portal + async-std
+//! features, no GTK3 link dependency). Each dialog blocks its calling thread,
+//! so every dialog is executed on one of NSH runtime's blocking threads via
 //! `blocking(...)` and never on the engine thread. Cancelling returns an empty
 //! list / `None`; only a thread failure (panic) becomes an `Err`.
 
@@ -50,7 +52,9 @@ fn video_save_filter_extensions() -> Vec<&'static str> {
 /// True when the name ends in one of the video output formats (mp4/mov/gif).
 fn has_video_output_extension(path: &Path) -> bool {
     match path.extension().and_then(|ext| ext.to_str()) {
-        Some(ext) => VIDEO_FORMATS.iter().any(|format| format.eq_ignore_ascii_case(ext)),
+        Some(ext) => VIDEO_FORMATS
+            .iter()
+            .any(|format| format.eq_ignore_ascii_case(ext)),
         None => false,
     }
 }
@@ -112,7 +116,11 @@ fn show_directory() -> Result<Option<String>, String> {
 
 fn show_save(suggested_name: String) -> Result<Option<String>, String> {
     let trimmed = suggested_name.trim();
-    let file_name = if trimmed.is_empty() { "output.png" } else { trimmed };
+    let file_name = if trimmed.is_empty() {
+        "output.png"
+    } else {
+        trimmed
+    };
     let mut dialog = FileDialog::new()
         .set_title("另存为")
         .set_file_name(file_name);
