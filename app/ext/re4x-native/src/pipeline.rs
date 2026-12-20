@@ -1,18 +1,22 @@
-//! Blocking job entry points for the four task kinds.
+//! Blocking job entry points for the four task kinds (filter-only pipeline).
 //!
-//! These mirror the legacy Python service (server/core.py):
+//! Model inference has exactly one path: the in-process realesrgan filter
+//! inside the bundled ffmpeg. There is no external engine and no fallback.
 //!
-//! - every image goes through the models fixed 4x output, then ffmpeg
-//!   lanczos-resizes it to the requested scale / dimension;
+//! - every image is upscaled by one ffmpeg command running
+//!   realesrgan=model=..:model_path=.. (fixed 4x from the model) followed by
+//!   a lanczos scale to the requested target scale / effective dimension;
 //! - single images land in TMP/single/out_<32hex>.<ext>;
 //! - batch files and directories land in TMP/results/<task_id>/<legacy name>
 //!   or, for a directory with an explicit output folder, in that folder;
-//! - videos land in TMP/results/<task_id>/output.<fmt>; when ffmpeg registers
-//!   the in-process realesrgan filter the whole video is one single-pass
-//!   command, otherwise the legacy extract -> engine -> resize -> merge
-//!   pipeline runs;
-//! - optional second model + mix_ratio > 0 blends two model outputs with
-//!   ffmpeg before the dimension adjust step.
+//! - videos land in TMP/results/<task_id>/output.<fmt> and always run as one
+//!   single-pass ffmpeg command with the same realesrgan filter;
+//! - optional second model + mix_ratio > 0 upscales twice through the filter
+//!   and blends the two staged outputs with ffmpeg before the final adjust.
+//!
+//! Every entry point first requires an ffmpeg that registers the realesrgan
+//! filter (`ffmpeg::require_realesrgan_filter`); when it is missing the task
+//! fails with an actionable Chinese error instead of silently degrading.
 //!
 //! Progress is reported through ProgressFn(stage, progress, stage_done,
 //! stage_total). Progress never decreases within one job and reaches
@@ -24,10 +28,11 @@ use std::fs;
 use std::path::{Component, Path, PathBuf};
 
 use crate::api_types::{Stage, TaskResult};
-use crate::engine;
 use crate::ffmpeg::{self, VideoTarget};
 use crate::naming;
-use crate::params::{compute_dimension_from_size, is_image_path, is_video_path, DimensionPlan, ParsedParams};
+use crate::params::{
+    DimensionPlan, ParsedParams, compute_dimension_from_size, is_image_path, is_video_path,
+};
 use crate::paths::Home;
 
 /// Progress callback: (stage, progress 0..=100, stage_done, stage_total).
@@ -52,7 +57,11 @@ fn basename(path: &Path) -> String {
 /// and ".." without touching the filesystem (no canonicalize "\\?\" prefix).
 fn normalize(base: &Path, raw: &str) -> PathBuf {
     let p = Path::new(raw);
-    let joined = if p.is_absolute() { p.to_path_buf() } else { base.join(p) };
+    let joined = if p.is_absolute() {
+        p.to_path_buf()
+    } else {
+        base.join(p)
+    };
     let mut out = PathBuf::new();
     for comp in joined.components() {
         match comp {
@@ -74,14 +83,47 @@ fn cleanup_file(path: &Path) {
     }
 }
 
-fn cleanup_dir(path: &Path) {
-    if path.is_dir() {
-        let _ = fs::remove_dir_all(path);
-    }
-}
-
 fn create_dir(path: &Path) -> Result<(), String> {
     fs::create_dir_all(path).map_err(|e| format!("无法创建目录 {}：{e}", path.display()))
+}
+
+/// Unique temporary sibling of a final output path. It keeps the target's
+/// extension (so ffmpeg still selects the right muxer/encoder from the output
+/// name) and lives in the same directory as the target, which makes the final
+/// commit a same-volume rename that can replace an existing file atomically.
+fn temp_output_path(output: &Path) -> PathBuf {
+    let parent = output
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let stem = output
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "output".to_owned());
+    let ext = output
+        .extension()
+        .map(|e| e.to_string_lossy().into_owned())
+        .filter(|e| !e.is_empty());
+    let token = naming::random_hex32();
+    let name = match ext {
+        Some(ext) => format!("{stem}.{token}.part.{ext}"),
+        None => format!("{stem}.{token}.part"),
+    };
+    parent.join(name)
+}
+
+/// Publish a fully written temp file at its final output path. Only called
+/// after the whole pipeline succeeded, so a failure while replacing cannot
+/// disturb a prior result beyond the rename attempt itself. On Windows
+/// `fs::rename` maps to MoveFileEx(MOVEFILE_REPLACE_EXISTING) and replaces an
+/// existing destination on the same volume; the temp file is removed and an
+/// error returned if the replace fails.
+fn commit_temp_output(temp: &Path, output: &Path) -> Result<(), String> {
+    if let Err(e) = fs::rename(temp, output) {
+        cleanup_file(temp);
+        return Err(format!("无法写入结果文件 {}：{e}", output.display()));
+    }
+    Ok(())
 }
 
 // ---------------------------------------------------------------------------
@@ -135,8 +177,11 @@ fn done_report(report: &ProgressFn) {
 // Image pipeline
 // ---------------------------------------------------------------------------
 
-/// One model pass: 4x engine upscale into a temp PNG, then ffmpeg lanczos
-/// resize to target_scale / 4.0. The temp PNG is always removed.
+/// One model pass through the in-process realesrgan filter: a single ffmpeg
+/// command upscales the input by the model's fixed 4x and lanczos-rescales the
+/// result to target_scale of the source, straight into output (no intermediate
+/// PNG). Progress reports Upscaling as the filter starts and Resizing once the
+/// rescaled output has been produced. The output is removed on failure.
 fn stage_pipeline(
     home: &Home,
     input: &Path,
@@ -148,16 +193,13 @@ fn stage_pipeline(
     start: f64,
     end: f64,
 ) -> Result<(), String> {
-    let tmp_4x = naming::temp_4x_path(&home.tmp_dir());
     window.at(Stage::Upscaling, start, None, None, report);
-    if let Err(e) = engine::upscale(home, input, &tmp_4x, model, 4, "png") {
-        cleanup_file(&tmp_4x);
+    if let Err(e) = ffmpeg::upscale_image(home, input, output, model, target_scale) {
+        cleanup_file(output);
         return Err(format!("Model upscale failed: {e}"));
     }
-    window.at(Stage::Resizing, start + (end - start) * 0.60, None, None, report);
-    let result = ffmpeg::resize_by_scale(home, &tmp_4x, output, target_scale / 4.0);
-    cleanup_file(&tmp_4x);
-    result
+    window.at(Stage::Resizing, end, None, None, report);
+    Ok(())
 }
 
 /// Single-stage (one model) or two-stage (two models + blend) pipeline
@@ -180,11 +222,31 @@ fn run_stages(
             let tmp1 = naming::stage1_temp_path(&tmp_dir);
             let tmp2 = naming::stage2_temp_path(&tmp_dir);
 
-            if let Err(e) = stage_pipeline(home, input, &tmp1, &parsed.model, target_scale, window, report, 0.02, 0.20) {
+            if let Err(e) = stage_pipeline(
+                home,
+                input,
+                &tmp1,
+                &parsed.model,
+                target_scale,
+                window,
+                report,
+                0.02,
+                0.20,
+            ) {
                 cleanup_file(&tmp1);
                 return Err(e);
             }
-            if let Err(e) = stage_pipeline(home, input, &tmp2, model2, target_scale, window, report, 0.24, 0.42) {
+            if let Err(e) = stage_pipeline(
+                home,
+                input,
+                &tmp2,
+                model2,
+                target_scale,
+                window,
+                report,
+                0.24,
+                0.42,
+            ) {
                 cleanup_file(&tmp1);
                 cleanup_file(&tmp2);
                 return Err(e);
@@ -199,7 +261,17 @@ fn run_stages(
         }
     }
 
-    stage_pipeline(home, input, output, &parsed.model, target_scale, window, report, 0.03, 0.55)
+    stage_pipeline(
+        home,
+        input,
+        output,
+        &parsed.model,
+        target_scale,
+        window,
+        report,
+        0.03,
+        0.55,
+    )
 }
 
 /// Upscale one image to output, handling scale mode, dimension contain /
@@ -231,45 +303,72 @@ fn upscale_to_output(
     }
 
     let tmp_dir = home.tmp_dir();
-    let (staged, is_staged): (PathBuf, bool) = if dim_mode {
+    // Every run writes into a run-unique sibling temp file; `output` is only
+    // replaced by a single rename after the entire pipeline (all model passes,
+    // blend, and the final crop/resize) succeeds. A failed or timed-out run
+    // therefore never deletes a previous result and never leaves a partial
+    // output behind: only this run's temp file is removed.
+    let final_tmp = temp_output_path(output);
+
+    // Dimension mode needs a staged intermediate because the adjusted result is
+    // produced by a second ffmpeg pass; scale mode writes straight into the
+    // final temp.
+    let staged: Option<PathBuf> = if dim_mode {
         let ext = output
             .extension()
             .map(|e| e.to_string_lossy().into_owned())
             .unwrap_or_else(|| "png".to_owned());
-        (naming::dim_temp_path(&tmp_dir, &ext), true)
+        Some(naming::dim_temp_path(&tmp_dir, &ext))
     } else {
-        (output.to_path_buf(), false)
+        None
     };
+    let stage_target: &Path = staged.as_deref().unwrap_or(&final_tmp);
 
-    if let Err(e) = run_stages(home, input, &staged, parsed, target_scale, dim_mode, window, report) {
-        cleanup_file(&staged);
-        if !is_staged {
-            cleanup_file(output);
-        }
+    if let Err(e) = run_stages(
+        home,
+        input,
+        stage_target,
+        parsed,
+        target_scale,
+        dim_mode,
+        window,
+        report,
+    ) {
+        // run_stages/upscale_image already try to remove their own partial
+        // output; make sure both the staged file and this run's temp are gone.
+        cleanup_file(stage_target);
+        cleanup_file(&final_tmp);
         return Err(e);
     }
 
-    if dim_mode {
+    let adjust = if let Some(staged_path) = staged.as_deref() {
         let Some(plan) = dim_plan else {
-            cleanup_file(&staged);
+            cleanup_file(staged_path);
+            cleanup_file(&final_tmp);
             return Err("internal error: dimension plan missing".to_string());
         };
         window.at(Stage::Resizing, 0.82, None, None, report);
         let adjusted = if parsed.crop {
             // cover: staged already fills the target box -> center-crop the overflow.
-            ffmpeg::crop(home, &staged, output, plan.final_w, plan.final_h)
+            ffmpeg::crop(home, staged_path, &final_tmp, plan.final_w, plan.final_h)
         } else {
             // contain: exact resize to the fit-inside dimensions.
-            ffmpeg::resize(home, &staged, output, plan.final_w, plan.final_h)
+            ffmpeg::resize(home, staged_path, &final_tmp, plan.final_w, plan.final_h)
         };
-        cleanup_file(&staged);
-        if let Err(e) = adjusted {
-            cleanup_file(output);
-            return Err(e);
-        }
+        cleanup_file(staged_path);
+        adjusted
+    } else {
+        Ok(())
+    };
+
+    if let Err(e) = adjust {
+        // Only this run's temp file is removed here; a prior result at `output`
+        // keeps its bytes untouched.
+        cleanup_file(&final_tmp);
+        return Err(e);
     }
 
-    Ok(())
+    commit_temp_output(&final_tmp, output)
 }
 
 // ---------------------------------------------------------------------------
@@ -294,6 +393,8 @@ pub fn run_single(
     if !is_image_path(&input_path) {
         return Err(format!("Unsupported image type: {input}"));
     }
+    // Filter-only: refuse to start without the realesrgan filter (actionable error).
+    ffmpeg::require_realesrgan_filter(home)?;
 
     let tmp_dir = home.tmp_dir();
     create_dir(&tmp_dir)?;
@@ -326,6 +427,8 @@ pub fn run_files(
     report: &ProgressFn,
 ) -> Result<Vec<TaskResult>, String> {
     report(Stage::Preparing, 1, None, None);
+    // Filter-only: refuse to start without the realesrgan filter (actionable error).
+    ffmpeg::require_realesrgan_filter(home)?;
 
     let tmp_dir = home.tmp_dir();
     create_dir(&tmp_dir)?;
@@ -380,6 +483,8 @@ pub fn run_directory(
     if !input_path.is_dir() {
         return Err(format!("Input directory not found: {input_dir}"));
     }
+    // Filter-only: refuse to start without the realesrgan filter (actionable error).
+    ffmpeg::require_realesrgan_filter(home)?;
 
     let tmp_dir = home.tmp_dir();
     create_dir(&tmp_dir)?;
@@ -437,48 +542,19 @@ pub fn run_directory(
 // run_video
 // ---------------------------------------------------------------------------
 
-/// Lower-case file names of the JPEG/PNG frames directly inside dir, sorted.
-fn list_image_files(dir: &Path) -> Vec<String> {
-    let mut names: Vec<String> = Vec::new();
-    if let Ok(entries) = fs::read_dir(dir) {
-        for entry in entries.flatten() {
-            let is_file = entry.path().is_file();
-            let name = entry.file_name().to_string_lossy().into_owned();
-            let lower = name.to_ascii_lowercase();
-            if is_file && (lower.ends_with(".jpg") || lower.ends_with(".jpeg") || lower.ends_with(".png")) {
-                names.push(name);
-            }
-        }
-    }
-    names.sort();
-    names
-}
-
 /// Upscale a video to TMP/results/<task_id>/output.<mp4|mov|gif>.
 ///
-/// Picks the single-pass in-process realesrgan filter path when the bundled
-/// ffmpeg registers that filter, otherwise the legacy two-pass pipeline.
+/// The only video path is one single-pass ffmpeg command with the in-process
+/// realesrgan filter (scale mode, or dimension contain / cover+crop, and the
+/// gif palette chain). There is no extract -> engine -> resize -> merge
+/// fallback: when the bundled ffmpeg does not register the filter, the task
+/// fails with an actionable error before any directory or output is created.
 pub fn run_video(
     home: &Home,
     task_id: &str,
     video: &str,
     parsed: &ParsedParams,
     report: &ProgressFn,
-) -> Result<Vec<TaskResult>, String> {
-    run_video_with_filter(home, task_id, video, parsed, report, None)
-}
-
-/// run_video with an optional override for the realesrgan-filter detection:
-/// None = probe ffmpeg (cached), Some(true) = force single pass, Some(false) =
-/// force the legacy two-pass pipeline (used by tests without a stub ffmpeg).
-#[doc(hidden)]
-pub fn run_video_with_filter(
-    home: &Home,
-    task_id: &str,
-    video: &str,
-    parsed: &ParsedParams,
-    report: &ProgressFn,
-    filter_available: Option<bool>,
 ) -> Result<Vec<TaskResult>, String> {
     report(Stage::Preparing, 1, None, None);
 
@@ -489,6 +565,8 @@ pub fn run_video_with_filter(
     if !is_video_path(&abs_video) {
         return Err(format!("Unsupported video format: {video}"));
     }
+    // Filter-only: refuse to start without the realesrgan filter (actionable error).
+    ffmpeg::require_realesrgan_filter(home)?;
 
     let tmp_dir = home.tmp_dir();
     create_dir(&tmp_dir)?;
@@ -498,164 +576,50 @@ pub fn run_video_with_filter(
     let output_name = crate::params::video_result_name(&output_format);
     let output_path = naming::video_output_path(&tmp_dir, task_id, &output_format);
 
-    let use_single_pass = filter_available.unwrap_or_else(|| ffmpeg::detect_realesrgan_filter(home));
+    let info = ffmpeg::probe_video_info(home, &abs_video);
+    let detected_fps = info.fps;
+    let duration = info.duration;
 
-    if use_single_pass {
-        let info = ffmpeg::probe_video_info(home, &abs_video);
-        let detected_fps = info.fps;
-        let duration = info.duration;
-
-        let target = if parsed.is_dimension() {
-            let (Some(src_w), Some(src_h)) = (info.width, info.height) else {
-                return Err("Could not probe source video dimensions".to_owned());
-            };
-            VideoTarget::Dimension {
-                src_w,
-                src_h,
-                target_w: parsed.final_w.unwrap_or(1),
-                target_h: parsed.final_h.unwrap_or(1),
-                crop: parsed.crop,
-            }
-        } else {
-            VideoTarget::Scale(parsed.target_scale.unwrap_or(2.0))
+    let target = if parsed.is_dimension() {
+        let (Some(src_w), Some(src_h)) = (info.width, info.height) else {
+            return Err("Could not probe source video dimensions".to_owned());
         };
-        let model_path = ffmpeg::model_path_relative(home);
-        let chain = ffmpeg::build_video_filter_chain(&parsed.model, &model_path, &target, &output_format);
+        VideoTarget::Dimension {
+            src_w,
+            src_h,
+            target_w: parsed.final_w.unwrap_or(1),
+            target_h: parsed.final_h.unwrap_or(1),
+            crop: parsed.crop,
+        }
+    } else {
+        VideoTarget::Scale(parsed.target_scale.unwrap_or(2.0))
+    };
+    let model_path = ffmpeg::model_path_relative(home);
+    let chain =
+        ffmpeg::build_video_filter_chain(&parsed.model, &model_path, &target, &output_format);
 
-        report(Stage::UpscalingVideo, 1, None, None);
-        ffmpeg::single_pass_video(
-            home,
-            &abs_video,
-            &output_path,
-            &chain,
-            &output_format,
-            detected_fps,
-            duration,
-            ffmpeg::SINGLE_PASS_TIMEOUT,
-            |pct| report(Stage::UpscalingVideo, pct, None, None),
-        )?;
-        done_report(report);
-        return Ok(vec![TaskResult {
-            path: path_string(&output_path),
-            filename: output_name,
-        }]);
+    // Render into a run-unique sibling temp first: ffmpeg can leave a partial
+    // `output.<fmt>` behind on failure/timeout, so only a complete render is
+    // published. A failed run removes just this temp and keeps a previous
+    // result's bytes intact.
+    let output_tmp = temp_output_path(&output_path);
+    report(Stage::UpscalingVideo, 1, None, None);
+    let render = ffmpeg::single_pass_video(
+        home,
+        &abs_video,
+        &output_tmp,
+        &chain,
+        &output_format,
+        detected_fps,
+        duration,
+        ffmpeg::SINGLE_PASS_TIMEOUT,
+        |pct| report(Stage::UpscalingVideo, pct, None, None),
+    );
+    if let Err(e) = render {
+        cleanup_file(&output_tmp);
+        return Err(e);
     }
-
-    // ---- Legacy two-pass pipeline: extract -> engine -> resize -> merge ----
-    let frames_dir = naming::frames_dir(&tmp_dir, task_id);
-    let out_frames_dir = naming::out_frames_dir(&tmp_dir, task_id);
-    let frames_4x_dir = naming::frames_4x_dir(&tmp_dir, task_id);
-    create_dir(&frames_dir)?;
-    create_dir(&out_frames_dir)?;
-
-    let legacy = (|| -> Result<(), String> {
-        // 1. Extract frames at constant frame rate.
-        report(Stage::ExtractingFrames, 2, None, None);
-        let detected_fps = ffmpeg::detect_fps(home, &abs_video);
-        ffmpeg::extract_frames(home, &abs_video, &frames_dir, detected_fps)?;
-
-        // 2. Enumerate the frames.
-        let frame_files = list_image_files(&frames_dir);
-        let total_frames = frame_files.len();
-        if total_frames == 0 {
-            return Err("No frames extracted from video".to_owned());
-        }
-        let total_u32 = total_frames as u32;
-
-        // 2b. Dimension-mode targets resolved from the first frame (all
-        // frames have the same size).
-        let mut scale = parsed.target_scale.unwrap_or(2.0);
-        let mut video_final_w = 0u32;
-        let mut video_final_h = 0u32;
-        let mut video_mid_w = 0u32;
-        let mut video_mid_h = 0u32;
-        let dim_mode = parsed.is_dimension();
-        let video_crop = parsed.crop;
-        if dim_mode {
-            let first_frame = frames_dir.join(&frame_files[0]);
-            let (src_w, src_h) = ffmpeg::image_dimensions(&first_frame)?;
-            let plan = compute_dimension_from_size(
-                src_w,
-                src_h,
-                parsed.final_w.unwrap_or(1),
-                parsed.final_h.unwrap_or(1),
-                video_crop,
-            );
-            video_final_w = plan.final_w;
-            video_final_h = plan.final_h;
-            video_mid_w = plan.mid_w;
-            video_mid_h = plan.mid_h;
-            scale = plan.effective_scale;
-        }
-
-        // 3. Model-upscale ALL frames (directory batch, live progress).
-        report(Stage::UpscalingFrames, 8, Some(0), Some(total_u32));
-        engine::upscale_frames(home, &frames_dir, &frames_4x_dir, &parsed.model, total_u32, |done, total| {
-            let denom = total.max(1) as f64;
-            let pct = (8.0 + (done as f64 / denom) * 62.0).floor() as u32;
-            let pct = pct.min(70);
-            report(Stage::UpscalingFrames, pct, Some(done), Some(total));
-        })
-        .map_err(|e| format!("Frame upscale failed: {e}"))?;
-
-        // 4. Resize every 4x frame to the final target.
-        report(Stage::ResizingFrames, 70, Some(0), Some(total_u32));
-        let model_4x_files = list_image_files(&frames_4x_dir);
-        let count_4x = model_4x_files.len();
-        let ffmpeg_scale = scale / 4.0;
-        for (idx, fname) in model_4x_files.iter().enumerate() {
-            let in_frame = frames_4x_dir.join(fname);
-            let out_frame = out_frames_dir.join(fname);
-
-            let step: Result<(), String> = if dim_mode {
-                if video_crop {
-                    // cover: 4x -> mid (fills the box) -> center-crop.
-                    let tmp_mid = out_frames_dir.join(format!(".mid_{idx}.png"));
-                    let r = ffmpeg::resize(home, &in_frame, &tmp_mid, video_mid_w, video_mid_h)
-                        .and_then(|_| ffmpeg::crop(home, &tmp_mid, &out_frame, video_final_w, video_final_h));
-                    cleanup_file(&tmp_mid);
-                    r
-                } else {
-                    // contain: exact-size resize.
-                    ffmpeg::resize(home, &in_frame, &out_frame, video_final_w, video_final_h)
-                }
-            } else if (ffmpeg_scale - 1.0).abs() < 0.001 {
-                // Target scale is 4x: the model output is already correct.
-                fs::copy(&in_frame, &out_frame)
-                    .map(|_| ())
-                    .map_err(|e| format!("复制帧失败：{e}"))
-            } else {
-                ffmpeg::resize_by_scale(home, &in_frame, &out_frame, ffmpeg_scale)
-            };
-
-            if let Err(e) = step {
-                return Err(format!("Frame {} resize failed: {e}", idx + 1));
-            }
-            if count_4x > 0 {
-                let progress = 70 + (((idx + 1) as f64 / count_4x as f64) * 25.0) as u32;
-                let progress = progress.min(95);
-                report(
-                    Stage::ResizingFrames,
-                    progress,
-                    Some((idx + 1) as u32),
-                    Some(total_u32),
-                );
-            }
-        }
-
-        // 5. Merge frames into the output video.
-        report(Stage::Merging, 95, None, None);
-        cleanup_dir(&frames_4x_dir);
-        ffmpeg::merge_frames(home, &abs_video, &out_frames_dir, &output_path, &output_format, detected_fps)?;
-        Ok(())
-    })();
-
-    // Always remove intermediates, on success and failure alike.
-    cleanup_dir(&frames_dir);
-    cleanup_dir(&out_frames_dir);
-    cleanup_dir(&frames_4x_dir);
-    legacy?;
-
+    commit_temp_output(&output_tmp, &output_path)?;
     done_report(report);
     Ok(vec![TaskResult {
         path: path_string(&output_path),
@@ -669,10 +633,26 @@ mod tests {
 
     #[test]
     fn normalize_resolves_relative_and_dot_segments() {
-        let base = Path::new(r"D:\app");
-        assert_eq!(normalize(base, "test-data/input.jpg"), PathBuf::from(r"D:\app\test-data\input.jpg"));
-        assert_eq!(normalize(base, r"D:\x\..\y\.\z.jpg"), PathBuf::from(r"D:\y\z.jpg"));
-        assert_eq!(normalize(base, r"C:\other\a.jpg"), PathBuf::from(r"C:\other\a.jpg"));
+        let base = Path::new("app-root");
+        assert_eq!(
+            normalize(base, "test-data/input.jpg"),
+            PathBuf::from("app-root")
+                .join("test-data")
+                .join("input.jpg")
+        );
+        assert_eq!(
+            normalize(base, "x/../y/./z.jpg"),
+            PathBuf::from("app-root").join("y").join("z.jpg")
+        );
+        // A ".." pops the last normal component even when it is the base itself.
+        assert_eq!(
+            normalize(base, "../outside.jpg"),
+            PathBuf::from("outside.jpg")
+        );
+        // An absolute input is kept verbatim (independent of the base).
+        let absolute = std::env::temp_dir().join("re4x-abs").join("a.jpg");
+        let raw = absolute.to_string_lossy().into_owned();
+        assert_eq!(normalize(base, &raw), absolute);
     }
 
     #[test]
@@ -691,5 +671,49 @@ mod tests {
         assert_eq!(got[1], (Stage::Resizing, 57));
         assert_eq!(got[2], (Stage::Upscaling, 57));
         assert_eq!(got[3], (Stage::Done, 90));
+    }
+
+    #[test]
+    fn temp_output_is_unique_sibling_with_same_extension() {
+        let out = Path::new("root/results/task/photo_x2.png");
+        let a = temp_output_path(out);
+        let b = temp_output_path(out);
+        assert_eq!(a.parent(), out.parent());
+        assert_eq!(a.extension().unwrap(), "png");
+        assert_ne!(a, b);
+        let name = a.file_name().unwrap().to_str().unwrap();
+        assert!(name.starts_with("photo_x2."), "{name}");
+        assert!(name.contains(".part."), "{name}");
+        // Video extensions are preserved so ffmpeg still picks the right muxer.
+        let v = temp_output_path(Path::new("r/output.mov"));
+        assert_eq!(v.extension().unwrap(), "mov");
+    }
+
+    #[test]
+    fn commit_temp_output_replaces_existing_result_and_consumes_temp() {
+        let dir = tempfile::tempdir().unwrap();
+        let output = dir.path().join("result.png");
+        std::fs::write(&output, b"OLD-RESULT-BYTES").unwrap();
+        let temp = temp_output_path(&output);
+        std::fs::write(&temp, b"NEW-SUCCESS-BYTES").unwrap();
+        commit_temp_output(&temp, &output).unwrap();
+        assert_eq!(std::fs::read(&output).unwrap(), b"NEW-SUCCESS-BYTES");
+        assert!(
+            !temp.exists(),
+            "successful commit must rename the temp away"
+        );
+    }
+
+    #[test]
+    fn failed_run_cleanup_keeps_old_result_and_removes_only_temp() {
+        let dir = tempfile::tempdir().unwrap();
+        let output = dir.path().join("result.png");
+        std::fs::write(&output, b"OLD-RESULT-BYTES").unwrap();
+        let temp = temp_output_path(&output);
+        std::fs::write(&temp, b"PARTIAL").unwrap();
+        // Exactly what upscale_to_output/run_video do on an error.
+        cleanup_file(&temp);
+        assert_eq!(std::fs::read(&output).unwrap(), b"OLD-RESULT-BYTES");
+        assert!(!temp.exists());
     }
 }
