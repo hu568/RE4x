@@ -1,0 +1,25 @@
+# filter-alpha (task-1) verification record — Windows scratch rebuild, 2026-12-20
+#
+# Source freeze (repo D:\CODE\RE4x):
+a567e8b63eb4b161e10e6ab50d8ede39520a9034b5015cd8db77923b1f8903eb  11936  ffmpeg-realesrgan/vf_realesrgan.c
+a3f1cd77013ad4b37cbb461acaab031903e47df7c6d80cf1ddfdd5acf3782928  9002   ffmpeg-realesrgan/realesrgan_capi.cpp
+b5da3c4348e3c300a4e890be72ca74bc53293bcbf02b43ab93532945ac5af48a  2891   ffmpeg-realesrgan/realesrgan_capi.h
+#
+# Scratch ffmpeg (built from a copy of tools/ffmpeg-src at C:\dev\re4x-filter-win\ffmpeg-src;
+# the copy's libavfilter/vf_realesrgan.c, realesrgan_capi.cpp, realesrgan_capi.h have the same
+# sha256 as the three frozen repo sources above):
+0067102a8cb3d2ec7ac7a1fb2a8d551e10b12759ef15bcb35878f9f2f4154ba9  20942848  C:\dev\re4x-filter-win\ffmpeg-src\ffmpeg.exe
+# ffmpeg -version: 'ffmpeg version 9.0 Copyright (c) 2000-2026 the FFmpeg developers'
+# (MSYS2 ucrt64 gcc 16.1.0, same configure as tools/ffmpeg.exe; incremental make -j8 all, EXIT 0)
+#
+# Original tools binaries/trees were NOT modified:
+1cbd92ec6baeab8c638248318d5df75cbf7b77a3505ed665df851e36061fd4d5  20941824  tools/ffmpeg.exe  (= PLAN/tools-baseline.sha256 line for tools\ffmpeg.exe)
+187f139336ea38f05d8a6b1aa58496153012c4ae591c812e1fe9c5411bdfefd6  8137     tools/ffmpeg-src/libavfilter/vf_realesrgan.c  (old)
+036c87ed574b90d38821d00e49ca5f33f2851029c0505345f4737117eb67590a  5436     tools/ffmpeg-src/libavfilter/realesrgan_capi.cpp  (old)
+#
+# Test command (run from D:\CODE\RE4x, bundled Python with Pillow+numpy):
+# python ffmpeg-realesrgan/tests/test_filter_alpha.py \
+#   --ffmpeg C:\dev\re4x-filter-win\ffmpeg-src\ffmpeg.exe --models tools/models \
+#   --baseline-engine tools/realesrgan-ncnn-vulkan.exe \
+#   --work-dir <temp> --json ffmpeg-realesrgan/tests/evidence/windows-report.json
+# Result: 18/18 cases passed. Full per-case checks are in windows-report.json.
