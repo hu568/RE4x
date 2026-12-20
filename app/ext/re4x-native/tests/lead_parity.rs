@@ -10,7 +10,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use re4x_native::api_types::{Stage, TaskResult, UpscaleParams};
-use re4x_native::params::{validate_params, OutputKind, ParsedParams};
+use re4x_native::params::{OutputKind, ParsedParams, validate_params};
 use re4x_native::paths::Home;
 use re4x_native::pipeline;
 
@@ -39,7 +39,11 @@ fn parsed(home: &Home, kind: OutputKind, raw: &UpscaleParams) -> ParsedParams {
 }
 
 fn reset_new_dir(key: &str) -> PathBuf {
-    let dir = repo_root().join("PLAN").join("baseline").join("new").join(key);
+    let dir = repo_root()
+        .join("PLAN")
+        .join("baseline")
+        .join("new")
+        .join(key);
     if dir.exists() {
         let _ = fs::remove_dir_all(&dir);
     }
@@ -53,7 +57,8 @@ fn copy_results(results: &[TaskResult], dir: &Path) {
     for r in results {
         let src = Path::new(&r.path);
         let dst = dir.join(&r.filename);
-        fs::copy(src, &dst).unwrap_or_else(|e| panic!("copy {} -> {}: {e}", src.display(), dst.display()));
+        fs::copy(src, &dst)
+            .unwrap_or_else(|e| panic!("copy {} -> {}: {e}", src.display(), dst.display()));
         println!("copied {} -> {}", r.path, dst.display());
     }
 }
@@ -77,9 +82,21 @@ fn single(key: &str, task_id: &str, input: &str, raw_params: &UpscaleParams) {
 fn capture_all_baseline_cases() {
     let root = repo_root();
     let home = Home::explicit(&root);
-    let img = root.join("test-data").join("input.jpg").to_string_lossy().into_owned();
-    let img2 = root.join("test-data").join("input2.jpg").to_string_lossy().into_owned();
-    let vid = root.join("test-data").join("onepiece_demo.mp4").to_string_lossy().into_owned();
+    let img = root
+        .join("test-data")
+        .join("input.jpg")
+        .to_string_lossy()
+        .into_owned();
+    let img2 = root
+        .join("test-data")
+        .join("input2.jpg")
+        .to_string_lossy()
+        .into_owned();
+    let vid = root
+        .join("test-data")
+        .join("onepiece_demo.mp4")
+        .to_string_lossy()
+        .into_owned();
 
     // 1. single, default anime, 2x, png
     let mut p = raw("realesrgan-x4plus-anime", "png");
@@ -128,8 +145,14 @@ fn capture_all_baseline_cases() {
     let mut p = raw("realesrgan-x4plus-anime", "png");
     p.scale = Some(2.0);
     let pp = parsed(&home, OutputKind::Image, &p);
-    let results = pipeline::run_files(&home, "a1000008", &[img.clone(), img2.clone()], &pp, &report)
-        .expect("batch run");
+    let results = pipeline::run_files(
+        &home,
+        "a1000008",
+        &[img.clone(), img2.clone()],
+        &pp,
+        &report,
+    )
+    .expect("batch run");
     copy_results(&results, &reset_new_dir("batch_x2"));
 
     // 9. directory, dimension contain 512x512, jpg, custom output dir
@@ -141,9 +164,14 @@ fn capture_all_baseline_cases() {
     let out_dir = reset_new_dir("dir_dim_contain");
     let input_dir = root.join("test-data").to_string_lossy().into_owned();
     let out_str = out_dir.to_string_lossy().into_owned();
-    let results = pipeline::run_directory(&home, "a1000009", &input_dir, Some(&out_str), &pp, &report)
-        .expect("directory run");
-    println!("directory produced {} result(s) in {}", results.len(), out_dir.display());
+    let results =
+        pipeline::run_directory(&home, "a1000009", &input_dir, Some(&out_str), &pp, &report)
+            .expect("directory run");
+    println!(
+        "directory produced {} result(s) in {}",
+        results.len(),
+        out_dir.display()
+    );
 
     // 10. video 2x mp4 (single-pass realesrgan filter)
     println!("=== video_x2 ===");
