@@ -1,0 +1,380 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+Input #0, image2, from '/home/dministrator/re4x-linux-build/out/channels/rgb_asym_64x32.png':
+  Duration: 00:00:00.04, start: 0.000000, bitrate: 24 kb/s
+  Stream #0:0: Video: png, rgb24(pc, gbr/unknown/unknown), 64x32, 25 fps, 25 tbr, 25 tbn
+[New Thread 0x7fffec3576c0 (LWP 503)]
+[Detaching after vfork from child process 504]
+[New Thread 0x7fffeb9686c0 (LWP 506)]
+[New Thread 0x7fffea8f46c0 (LWP 512)]
+[New Thread 0x7fffea0f36c0 (LWP 513)]
+[New Thread 0x7fffe98f26c0 (LWP 514)]
+[New Thread 0x7fffe90f16c0 (LWP 515)]
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+[New Thread 0x7fffd16266c0 (LWP 516)]
+[New Thread 0x7fffd0e256c0 (LWP 517)]
+[New Thread 0x7fffc646c6c0 (LWP 518)]
+[New Thread 0x7fffc5c6b6c0 (LWP 519)]
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  queueC=1[8]  queueG=0[4]  queueT=0[4]
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  bugsbn1=0  bugbilz=0  bugcopc=0  bugihfa=0
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  fp16-p/s/a=1/1/1  int8-p/s/a=1/0/0
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  subgroup=32  basic=1  vote=1  ballot=1  shuffle=1
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  queueC=1[8]  queueG=0[4]  queueT=0[4]
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  bugsbn1=0  bugbilz=255  bugcopc=0  bugihfa=0
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  fp16-p/s/a=1/1/1  int8-p/s/a=1/0/0
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  subgroup=16  basic=1  vote=1  ballot=1  shuffle=1
+[Parsed_realesrgan_0 @ 0x555556b5c380] realesrgan: model 'realesrgan-x4plus-anime' loaded from '/mnt/d/CODE/RE4x/tools/models', output scale 4x, gpuid=-1
+[Thread 0x7fffe90f16c0 (LWP 515) exited]
+[Thread 0x7fffe98f26c0 (LWP 514) exited]
+[Thread 0x7fffea0f36c0 (LWP 513) exited]
+[Thread 0x7fffea8f46c0 (LWP 512) exited]
+[Thread 0x7fffeb9686c0 (LWP 506) exited]
+[Thread 0x7fffec3576c0 (LWP 503) exited]
+[Thread 0x7fffc5c6b6c0 (LWP 519) exited]
+[Thread 0x7fffc646c6c0 (LWP 518) exited]
+[Thread 0x7fffd0e256c0 (LWP 517) exited]
+[Thread 0x7fffd16266c0 (LWP 516) exited]
+[New Thread 0x7fffc5c6b6c0 (LWP 693)]
+[New Thread 0x7fffc646c6c0 (LWP 694)]
+[New Thread 0x7fffd0e256c0 (LWP 695)]
+[New Thread 0x7fffd16266c0 (LWP 696)]
+[New Thread 0x7ffff619a6c0 (LWP 698)]
+[New Thread 0x7ffff59996c0 (LWP 701)]
+[New Thread 0x7ffff51986c0 (LWP 702)]
+[New Thread 0x7ffff49976c0 (LWP 703)]
+[New Thread 0x7ffff41966c0 (LWP 705)]
+[New Thread 0x7ffff39956c0 (LWP 706)]
+[New Thread 0x7fffec3576c0 (LWP 707)]
+[New Thread 0x7fffebb566c0 (LWP 708)]
+[New Thread 0x7fffeb3556c0 (LWP 709)]
+[New Thread 0x7fffea8f76c0 (LWP 710)]
+[New Thread 0x7fffea0f66c0 (LWP 715)]
+[New Thread 0x7fffe98f56c0 (LWP 716)]
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> png (native))
+[New Thread 0x7fffe90f46c0 (LWP 717)]
+[New Thread 0x7fffe88f36c0 (LWP 720)]
+[New Thread 0x7fffd3fff6c0 (LWP 721)]
+Press [q] to stop, [?] for help
+[New Thread 0x7fffc808c6c0 (LWP 724)]
+[Thread 0x7fffc808c6c0 (LWP 724) exited]
+[Thread 0x7fffc5c6b6c0 (LWP 693) exited]
+[Thread 0x7fffd3fff6c0 (LWP 721) exited]
+[Thread 0x7fffe98f56c0 (LWP 716) exited]
+[Thread 0x7fffea0f66c0 (LWP 715) exited]
+[Thread 0x7fffea8f76c0 (LWP 710) exited]
+[Thread 0x7fffeb3556c0 (LWP 709) exited]
+[Thread 0x7fffebb566c0 (LWP 708) exited]
+[Thread 0x7fffec3576c0 (LWP 707) exited]
+[Thread 0x7ffff39956c0 (LWP 706) exited]
+[Thread 0x7ffff41966c0 (LWP 705) exited]
+[Thread 0x7ffff49976c0 (LWP 703) exited]
+[Thread 0x7ffff51986c0 (LWP 702) exited]
+[Thread 0x7ffff59996c0 (LWP 701) exited]
+[Thread 0x7ffff619a6c0 (LWP 698) exited]
+[Thread 0x7fffd16266c0 (LWP 696) exited]
+[Thread 0x7fffd0e256c0 (LWP 695) exited]
+[Thread 0x7fffc646c6c0 (LWP 694) exited]
+[New Thread 0x7fffc5c6b6c0 (LWP 725)]
+[New Thread 0x7fffe98f56c0 (LWP 728)]
+[New Thread 0x7fffea0f66c0 (LWP 729)]
+[New Thread 0x7fffea8f76c0 (LWP 730)]
+[New Thread 0x7fffeb3556c0 (LWP 736)]
+[New Thread 0x7ffff619a6c0 (LWP 737)]
+[New Thread 0x7ffff59996c0 (LWP 738)]
+[New Thread 0x7ffff51986c0 (LWP 739)]
+[New Thread 0x7ffff49976c0 (LWP 740)]
+[New Thread 0x7ffff41966c0 (LWP 741)]
+[New Thread 0x7ffff39956c0 (LWP 747)]
+[New Thread 0x7fffec3576c0 (LWP 749)]
+[New Thread 0x7fffebb566c0 (LWP 751)]
+[New Thread 0x7fffd16266c0 (LWP 753)]
+[New Thread 0x7fffd0e256c0 (LWP 754)]
+[New Thread 0x7fffc788b6c0 (LWP 1415)]
+[Detaching after vfork from child process 1444]
+[New Thread 0x7fffc708a6c0 (LWP 1530)]
+[New Thread 0x7fffc68896c0 (LWP 1707)]
+[New Thread 0x7fffc546a6c0 (LWP 1708)]
+[New Thread 0x7fffc4c696c0 (LWP 1710)]
+[New Thread 0x7fffb48c96c0 (LWP 1714)]
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+[New Thread 0x7fffadb746c0 (LWP 2066)]
+[New Thread 0x7fffad3736c0 (LWP 2067)]
+[New Thread 0x7fffacb726c0 (LWP 2070)]
+[New Thread 0x7fffa7fff6c0 (LWP 2077)]
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  queueC=1[8]  queueG=0[4]  queueT=0[4]
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  bugsbn1=0  bugbilz=255  bugcopc=0  bugihfa=0
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  fp16-p/s/a=1/1/1  int8-p/s/a=1/0/0
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  subgroup=32  basic=1  vote=1  ballot=1  shuffle=1
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  queueC=1[8]  queueG=0[4]  queueT=0[4]
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  bugsbn1=0  bugbilz=0  bugcopc=0  bugihfa=0
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  fp16-p/s/a=1/1/1  int8-p/s/a=1/0/0
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  subgroup=16  basic=1  vote=1  ballot=1  shuffle=1
+[Parsed_realesrgan_0 @ 0x7fffbc001380] realesrgan: model 'realesrgan-x4plus-anime' loaded from '/mnt/d/CODE/RE4x/tools/models', output scale 4x, gpuid=-1
+[New Thread 0x7fff967196c0 (LWP 7992)]
+[New Thread 0x7fff95f186c0 (LWP 7993)]
+[New Thread 0x7fff957176c0 (LWP 7994)]
+[New Thread 0x7fff94f166c0 (LWP 7995)]
+[New Thread 0x7fff87fff6c0 (LWP 7996)]
+[New Thread 0x7fff877fe6c0 (LWP 7997)]
+[New Thread 0x7fff86ffd6c0 (LWP 7998)]
+[New Thread 0x7fff8628f6c0 (LWP 7999)]
+[New Thread 0x7fff85a8e6c0 (LWP 8000)]
+[New Thread 0x7fff8528d6c0 (LWP 8001)]
+[New Thread 0x7fff84a8c6c0 (LWP 8002)]
+[New Thread 0x7fff8428b6c0 (LWP 8003)]
+[New Thread 0x7fff83a8a6c0 (LWP 8004)]
+[New Thread 0x7fff832896c0 (LWP 8005)]
+[New Thread 0x7fff82a886c0 (LWP 8008)]
+[New Thread 0x7fff822876c0 (LWP 8011)]
+[New Thread 0x7fff81a866c0 (LWP 8012)]
+[New Thread 0x7fff812856c0 (LWP 8013)]
+[New Thread 0x7fff80a846c0 (LWP 8017)]
+[New Thread 0x7fff802836c0 (LWP 8019)]
+[New Thread 0x7fff7fa826c0 (LWP 8021)]
+[New Thread 0x7fff7f2816c0 (LWP 8024)]
+[New Thread 0x7fff7ea806c0 (LWP 8025)]
+[New Thread 0x7fff7e27f6c0 (LWP 8027)]
+Output #0, image2, to '/home/dministrator/re4x-linux-build/out/dozen-final/gdb_rgb_gpu0.png':
+  Metadata:
+    encoder         : Lavf63.1.100
+  Stream #0:0: Video: png, rgb24(pc, gbr/unknown/unknown, progressive), 256x128, q=2-31, 200 kb/s, 25 fps, 25 tbn
+    Metadata:
+      encoder         : Lavc63.1.100 png
+[New Thread 0x7fff7da7e6c0 (LWP 8030)]
+[image2 @ 0x555556b59a00] The specified filename '/home/dministrator/re4x-linux-build/out/dozen-final/gdb_rgb_gpu0.png' does not contain an image sequence pattern or a pattern is invalid.
+[image2 @ 0x555556b59a00] Use a pattern such as %03d for an image sequence or use the -update option (with -frames:v 1 if needed) to write a single image.
+[Thread 0x7fffe90f46c0 (LWP 717) exited]
+[Thread 0x7fff7da7e6c0 (LWP 8030) exited]
+[Thread 0x7fffb48c96c0 (LWP 1714) exited]
+[Thread 0x7fffc4c696c0 (LWP 1710) exited]
+[Thread 0x7fffc546a6c0 (LWP 1708) exited]
+[Thread 0x7fffc68896c0 (LWP 1707) exited]
+[Thread 0x7fffc708a6c0 (LWP 1530) exited]
+[Thread 0x7fffc788b6c0 (LWP 1415) exited]
+[Thread 0x7fffa7fff6c0 (LWP 2077) exited]
+[Thread 0x7fffacb726c0 (LWP 2070) exited]
+[Thread 0x7fffad3736c0 (LWP 2067) exited]
+[Thread 0x7fffadb746c0 (LWP 2066) exited]
+[Thread 0x7fffd0e256c0 (LWP 754) exited]
+[Thread 0x7fffd16266c0 (LWP 753) exited]
+[Thread 0x7fffebb566c0 (LWP 751) exited]
+[Thread 0x7fffec3576c0 (LWP 749) exited]
+[Thread 0x7ffff39956c0 (LWP 747) exited]
+[Thread 0x7ffff41966c0 (LWP 741) exited]
+[Thread 0x7ffff49976c0 (LWP 740) exited]
+[Thread 0x7ffff51986c0 (LWP 739) exited]
+[Thread 0x7ffff59996c0 (LWP 738) exited]
+[Thread 0x7ffff619a6c0 (LWP 737) exited]
+[Thread 0x7fffeb3556c0 (LWP 736) exited]
+[Thread 0x7fffea8f76c0 (LWP 730) exited]
+[Thread 0x7fffea0f66c0 (LWP 729) exited]
+[Thread 0x7fffe98f56c0 (LWP 728) exited]
+[Thread 0x7fffc5c6b6c0 (LWP 725) exited]
+
+Thread 29 "vf#0:0" received signal SIGSEGV, Segmentation fault.
+[Switching to Thread 0x7fffe88f36c0 (LWP 720)]
+0x00007ffff6576b10 in ?? ()
+
+===== STOPPED =====
+Last stopped for thread 29 (Thread 0x7fffe88f36c0 (LWP 720)).
+	Using the running image of child process 466.
+Program stopped at 0x7ffff6576b10.
+It stopped with signal SIGSEGV, Segmentation fault.
+#0  0x00007ffff6576b10 in ?? ()
+#1  0x00007ffff7a99420 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7a9c970 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+rip            0x7ffff6576b10      0x7ffff6576b10
+rsp            0x7fffe88f2e78      0x7fffe88f2e78
+rbp            0x7fffe88f2ec0      0x7fffe88f2ec0
+rax            0x1                 1
+rbx            0x7fffbc440748      140736351962952
+rdi            0x7fffbc5c3ca0      140736353549472
+rsi            0x0                 0
+rdx            0x1                 1
+rcx            0x7ffff6576b10      140737326312208
+   0x7ffff6576af8:	Cannot access memory at address 0x7ffff6576af8
+
+Thread 80 (Thread 0x7fff7e27f6c0 (LWP 8027) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 79 (Thread 0x7fff7ea806c0 (LWP 8025) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 78 (Thread 0x7fff7f2816c0 (LWP 8024) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 77 (Thread 0x7fff7fa826c0 (LWP 8021) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 76 (Thread 0x7fff802836c0 (LWP 8019) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 75 (Thread 0x7fff80a846c0 (LWP 8017) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 74 (Thread 0x7fff812856c0 (LWP 8013) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 73 (Thread 0x7fff81a866c0 (LWP 8012) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 72 (Thread 0x7fff822876c0 (LWP 8011) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 71 (Thread 0x7fff82a886c0 (LWP 8008) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 70 (Thread 0x7fff832896c0 (LWP 8005) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 69 (Thread 0x7fff83a8a6c0 (LWP 8004) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 68 (Thread 0x7fff8428b6c0 (LWP 8003) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 67 (Thread 0x7fff84a8c6c0 (LWP 8002) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 66 (Thread 0x7fff8528d6c0 (LWP 8001) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 65 (Thread 0x7fff85a8e6c0 (LWP 8000) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 64 (Thread 0x7fff8628f6c0 (LWP 7999) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 63 (Thread 0x7fff86ffd6c0 (LWP 7998) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 62 (Thread 0x7fff877fe6c0 (LWP 7997) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 61 (Thread 0x7fff87fff6c0 (LWP 7996) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 60 (Thread 0x7fff94f166c0 (LWP 7995) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 59 (Thread 0x7fff957176c0 (LWP 7994) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 58 (Thread 0x7fff95f186c0 (LWP 7993) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 57 (Thread 0x7fff967196c0 (LWP 7992) "vf#0:0"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9b8cd in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005555557454ec in worker ()
+#3  0x00007ffff7a9cb84 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 29 (Thread 0x7fffe88f36c0 (LWP 720) "vf#0:0"):
+#0  0x00007ffff6576b10 in ?? ()
+#1  0x00007ffff7a99420 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7a9c970 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 1 (Thread 0x7ffff7d511c0 (LWP 466) "ffmpeg_g"):
+#0  0x00007ffff7a98e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7a9e883 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000055555569a03e in task_stop ()
+#3  0x000055555569c193 in sch_stop ()
+#4  0x000055555567d22f in main ()

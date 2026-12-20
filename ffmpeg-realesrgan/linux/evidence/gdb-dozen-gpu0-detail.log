@@ -1,0 +1,567 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+Input #0, image2, from '/home/dministrator/re4x-linux-build/out/channels/rgb_asym_64x32.png':
+  Duration: 00:00:00.04, start: 0.000000, bitrate: 24 kb/s
+  Stream #0:0: Video: png, rgb24(pc, gbr/unknown/unknown), 64x32, 25 fps, 25 tbr, 25 tbn
+[New Thread 0x7fffec3576c0 (LWP 14331)]
+[Detaching after vfork from child process 14343]
+[New Thread 0x7fffeb9686c0 (LWP 14380)]
+[New Thread 0x7fffea8f46c0 (LWP 14444)]
+[New Thread 0x7fffea0f36c0 (LWP 14446)]
+[New Thread 0x7fffe98f26c0 (LWP 14447)]
+[New Thread 0x7fffe90f16c0 (LWP 14449)]
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+[New Thread 0x7fffd16266c0 (LWP 14654)]
+[New Thread 0x7fffd0e256c0 (LWP 14657)]
+[New Thread 0x7fffc646c6c0 (LWP 14660)]
+[New Thread 0x7fffc5c6b6c0 (LWP 14661)]
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  queueC=1[8]  queueG=0[4]  queueT=0[4]
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  bugsbn1=0  bugbilz=0  bugcopc=0  bugihfa=0
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  fp16-p/s/a=1/1/1  int8-p/s/a=1/0/0
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  subgroup=32  basic=1  vote=1  ballot=1  shuffle=1
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  queueC=1[8]  queueG=0[4]  queueT=0[4]
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  bugsbn1=0  bugbilz=0  bugcopc=0  bugihfa=0
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  fp16-p/s/a=1/1/1  int8-p/s/a=1/0/0
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  subgroup=16  basic=1  vote=1  ballot=1  shuffle=1
+[Parsed_realesrgan_0 @ 0x555556b5c380] realesrgan: model 'realesrgan-x4plus-anime' loaded from '/mnt/d/CODE/RE4x/tools/models', output scale 4x, gpuid=-1
+[Thread 0x7fffe90f16c0 (LWP 14449) exited]
+[Thread 0x7fffe98f26c0 (LWP 14447) exited]
+[Thread 0x7fffea0f36c0 (LWP 14446) exited]
+[Thread 0x7fffea8f46c0 (LWP 14444) exited]
+[Thread 0x7fffeb9686c0 (LWP 14380) exited]
+[Thread 0x7fffec3576c0 (LWP 14331) exited]
+[Thread 0x7fffd16266c0 (LWP 14654) exited]
+[Thread 0x7fffc646c6c0 (LWP 14660) exited]
+[Thread 0x7fffd0e256c0 (LWP 14657) exited]
+[Thread 0x7fffc5c6b6c0 (LWP 14661) exited]
+[New Thread 0x7fffc5c6b6c0 (LWP 16716)]
+[New Thread 0x7fffc646c6c0 (LWP 16717)]
+[New Thread 0x7fffd0e256c0 (LWP 16724)]
+[New Thread 0x7fffd16266c0 (LWP 16725)]
+[New Thread 0x7ffff619a6c0 (LWP 16729)]
+[New Thread 0x7ffff59996c0 (LWP 16730)]
+[New Thread 0x7ffff51986c0 (LWP 16731)]
+[New Thread 0x7ffff49976c0 (LWP 16732)]
+[New Thread 0x7ffff41966c0 (LWP 16733)]
+[New Thread 0x7ffff39956c0 (LWP 16734)]
+[New Thread 0x7fffec3576c0 (LWP 16735)]
+[New Thread 0x7fffebb566c0 (LWP 16736)]
+[New Thread 0x7fffeb3556c0 (LWP 16737)]
+[New Thread 0x7fffea8f76c0 (LWP 16738)]
+[New Thread 0x7fffea0f66c0 (LWP 16739)]
+[New Thread 0x7fffe98f56c0 (LWP 16740)]
+Stream mapping:
+  Stream #0:0 -> #0:0 (png (native) -> png (native))
+[New Thread 0x7fffe90f46c0 (LWP 16741)]
+[New Thread 0x7fffe88f36c0 (LWP 16742)]
+[New Thread 0x7fffd3fff6c0 (LWP 16743)]
+[New Thread 0x7fffc808c6c0 (LWP 16745)]
+Press [q] to stop, [?] for help
+[Thread 0x7fffc808c6c0 (LWP 16745) exited]
+[New Thread 0x7fffc788b6c0 (LWP 16746)]
+[New Thread 0x7fffc708a6c0 (LWP 16747)]
+[Thread 0x7ffff49976c0 (LWP 16732) exited]
+[Thread 0x7ffff41966c0 (LWP 16733) exited]
+[Thread 0x7ffff51986c0 (LWP 16731) exited]
+[Thread 0x7ffff59996c0 (LWP 16730) exited]
+[Thread 0x7ffff39956c0 (LWP 16734) exited]
+[Thread 0x7ffff619a6c0 (LWP 16729) exited]
+[Thread 0x7fffd16266c0 (LWP 16725) exited]
+[Thread 0x7fffec3576c0 (LWP 16735) exited]
+[Thread 0x7fffd0e256c0 (LWP 16724) exited]
+[Thread 0x7fffc646c6c0 (LWP 16717) exited]
+[Thread 0x7fffc5c6b6c0 (LWP 16716) exited]
+[Thread 0x7fffeb3556c0 (LWP 16737) exited]
+[Thread 0x7fffebb566c0 (LWP 16736) exited]
+[Thread 0x7fffea8f76c0 (LWP 16738) exited]
+[Thread 0x7fffe98f56c0 (LWP 16740) exited]
+[Thread 0x7fffea0f66c0 (LWP 16739) exited]
+[Thread 0x7fffd3fff6c0 (LWP 16743) exited]
+[New Thread 0x7fffe98f56c0 (LWP 16751)]
+[New Thread 0x7fffea0f66c0 (LWP 16753)]
+[New Thread 0x7fffea8f76c0 (LWP 16755)]
+[New Thread 0x7fffeb3556c0 (LWP 16757)]
+[New Thread 0x7ffff619a6c0 (LWP 16758)]
+[New Thread 0x7ffff59996c0 (LWP 16759)]
+[New Thread 0x7ffff51986c0 (LWP 16760)]
+[New Thread 0x7ffff49976c0 (LWP 16761)]
+[New Thread 0x7ffff41966c0 (LWP 16762)]
+[New Thread 0x7ffff39956c0 (LWP 16764)]
+[New Thread 0x7fffec3576c0 (LWP 16765)]
+[New Thread 0x7fffebb566c0 (LWP 16766)]
+[New Thread 0x7fffd16266c0 (LWP 16767)]
+[New Thread 0x7fffd0e256c0 (LWP 16928)]
+[Detaching after vfork from child process 16936]
+[New Thread 0x7fffc68896c0 (LWP 16953)]
+[New Thread 0x7fffc60886c0 (LWP 17007)]
+[New Thread 0x7fffc58876c0 (LWP 17008)]
+[New Thread 0x7fffc50866c0 (LWP 17009)]
+[New Thread 0x7fffc48856c0 (LWP 17012)]
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+[New Thread 0x7fffae16f6c0 (LWP 17302)]
+[New Thread 0x7fffad96e6c0 (LWP 17303)]
+[New Thread 0x7fffad16d6c0 (LWP 17304)]
+[New Thread 0x7fffa896c6c0 (LWP 17305)]
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  queueC=1[8]  queueG=0[4]  queueT=0[4]
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  bugsbn1=0  bugbilz=255  bugcopc=0  bugihfa=0
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  fp16-p/s/a=1/1/1  int8-p/s/a=1/0/0
+[0 Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti Laptop GPU)]  subgroup=32  basic=1  vote=1  ballot=1  shuffle=1
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  queueC=1[8]  queueG=0[4]  queueT=0[4]
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  bugsbn1=0  bugbilz=0  bugcopc=0  bugihfa=0
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  fp16-p/s/a=1/1/1  int8-p/s/a=1/0/0
+[1 Microsoft Direct3D12 (Intel(R) UHD Graphics)]  subgroup=16  basic=1  vote=1  ballot=1  shuffle=1
+[Parsed_realesrgan_0 @ 0x7fffb8003080] realesrgan: model 'realesrgan-x4plus-anime' loaded from '/mnt/d/CODE/RE4x/tools/models', output scale 4x, gpuid=-1
+[New Thread 0x7fff967196c0 (LWP 17989)]
+[New Thread 0x7fff95f186c0 (LWP 17990)]
+[New Thread 0x7fff957176c0 (LWP 17992)]
+[New Thread 0x7fff94f166c0 (LWP 17993)]
+[New Thread 0x7fff87fff6c0 (LWP 17994)]
+[New Thread 0x7fff877fe6c0 (LWP 17995)]
+[New Thread 0x7fff86ffd6c0 (LWP 17996)]
+[New Thread 0x7fff8628f6c0 (LWP 17997)]
+[New Thread 0x7fff85a8e6c0 (LWP 17998)]
+[New Thread 0x7fff8528d6c0 (LWP 17999)]
+[New Thread 0x7fff84a8c6c0 (LWP 18000)]
+[New Thread 0x7fff8428b6c0 (LWP 18001)]
+[New Thread 0x7fff83a8a6c0 (LWP 18003)]
+[New Thread 0x7fff832896c0 (LWP 18004)]
+[New Thread 0x7fff82a886c0 (LWP 18005)]
+[New Thread 0x7fff822876c0 (LWP 18007)]
+[New Thread 0x7fff81a866c0 (LWP 18009)]
+[New Thread 0x7fff812856c0 (LWP 18011)]
+[New Thread 0x7fff80a846c0 (LWP 18014)]
+[New Thread 0x7fff802836c0 (LWP 18030)]
+[New Thread 0x7fff7fa826c0 (LWP 18031)]
+[New Thread 0x7fff7f2816c0 (LWP 18032)]
+[New Thread 0x7fff7ea806c0 (LWP 18035)]
+Output #0, image2, to '/home/dministrator/re4x-linux-build/out/dozen-final/gdb_rgb_gpu0_b.png':
+  Metadata:
+    encoder         : Lavf63.1.100
+  Stream #0:0: Video: png, rgb24(pc, gbr/unknown/unknown, progressive), 256x128, q=2-31, 200 kb/s, 25 fps, 25 tbn
+    Metadata:
+      encoder         : Lavc63.1.100 png
+[New Thread 0x7fff7e27f6c0 (LWP 18036)]
+[New Thread 0x7fff7da7e6c0 (LWP 18037)]
+[Thread 0x7fffe90f46c0 (LWP 16741) exited]
+[image2 @ 0x555556b59a00] The specified filename '/home/dministrator/re4x-linux-build/out/dozen-final/gdb_rgb_gpu0_b.png' does not contain an image sequence pattern or a pattern is invalid.
+[image2 @ 0x555556b59a00] Use a pattern such as %03d for an image sequence or use the -update option (with -frames:v 1 if needed) to write a single image.
+[Thread 0x7fff7da7e6c0 (LWP 18037) exited]
+[Thread 0x7fffc48856c0 (LWP 17012) exited]
+[Thread 0x7fffc50866c0 (LWP 17009) exited]
+[Thread 0x7fffc58876c0 (LWP 17008) exited]
+[Thread 0x7fffc60886c0 (LWP 17007) exited]
+[Thread 0x7fffc68896c0 (LWP 16953) exited]
+[Thread 0x7fffd0e256c0 (LWP 16928) exited]
+[Thread 0x7fffad16d6c0 (LWP 17304) exited]
+[Thread 0x7fffa896c6c0 (LWP 17305) exited]
+[Thread 0x7fffad96e6c0 (LWP 17303) exited]
+[Thread 0x7fffae16f6c0 (LWP 17302) exited]
+[Thread 0x7fffc788b6c0 (LWP 16746) exited]
+[Thread 0x7fffe98f56c0 (LWP 16751) exited]
+[Thread 0x7fffc708a6c0 (LWP 16747) exited]
+[Thread 0x7fffea8f76c0 (LWP 16755) exited]
+[Thread 0x7fffeb3556c0 (LWP 16757) exited]
+[Thread 0x7ffff619a6c0 (LWP 16758) exited]
+[Thread 0x7fffd16266c0 (LWP 16767) exited]
+[Thread 0x7fffebb566c0 (LWP 16766) exited]
+[Thread 0x7fffec3576c0 (LWP 16765) exited]
+[Thread 0x7ffff41966c0 (LWP 16762) exited]
+[Thread 0x7ffff51986c0 (LWP 16760) exited]
+[Thread 0x7ffff59996c0 (LWP 16759) exited]
+[Thread 0x7ffff39956c0 (LWP 16764) exited]
+[Thread 0x7ffff49976c0 (LWP 16761) exited]
+[Thread 0x7fffea0f66c0 (LWP 16753) exited]
+
+Thread 29 "vf#0:0" received signal SIGSEGV, Segmentation fault.
+[Switching to Thread 0x7fffe88f36c0 (LWP 16742)]
+0x00007ffff6576b10 in ?? ()
+
+===== STOPPED =====
+Last stopped for thread 29 (Thread 0x7fffe88f36c0 (LWP 16742)).
+	Using the running image of child process 14182.
+Program stopped at 0x7ffff6576b10.
+It stopped with signal SIGSEGV, Segmentation fault.
+#0  0x00007ffff6576b10 in ?? ()
+#1  0x00007ffff7a99420 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7a9c970 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007ffff7b29ecc in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+===== RIP =====
+No symbol matches $rip.
+rip            0x7ffff6576b10      0x7ffff6576b10
+rsp            0x7fffe88f2e78      0x7fffe88f2e78
+rbp            0x7fffe88f2ec0      0x7fffe88f2ec0
+rax            0x1                 1
+rbx            0x7fffb843ed78      140736284847480
+rdi            0x7fffb85230e0      140736285782240
+rsi            0x0                 0
+rdx            0x1                 1
+rcx            0x7ffff6576b10      140737326312208
+r8             0x7fffb81f6ef4      140736282455796
+r9             0xca                202
+r10            0x7ffff7a0ab28      140737347889960
+r11            0x7ffff7aa4460      140737348519008
+r12            0x1                 1
+r13            0x7ffff7c06988      140737349970312
+r14            0x7fffb843ee88      140736284847752
+r15            0x7ffff7c06a78      140737349970552
+   0x7ffff6576af8:	Cannot access memory at address 0x7ffff6576af8
+
+===== STACK =====
+0x7fffe88f2e78:	0x00007ffff7a99420	0x31203a6b63617473
+0x7fffe88f2e88:	0x0000000000000004	0x0000000000000000
+0x7fffe88f2e98:	0x00007fffe88f3cdc	0x00007fffe88f36c0
+0x7fffe88f2ea8:	0xffffffffffffff78	0x0000000000000002
+0x7fffe88f2eb8:	0x00007fffffffdcf0	0x00007fffe88f2f70
+0x7fffe88f2ec8:	0x00007ffff7a9c970	0x0000000000000000
+0x7fffe88f2ed8:	0x00007fffe88f36c0	0x00007fffe88f36c0
+0x7fffe88f2ee8:	0x99ca3a209bd891e9	0x00007fffe88f36c0
+0x7fffe88f2ef8:	0xffffffffffffff78	0x0000000000000002
+0x7fffe88f2f08:	0x00007fffffffdcf0	0x99ca3a20989891e9
+0x7fffe88f2f18:	0x99ca046d548291e9	0x0000000000000000
+0x7fffe88f2f28:	0x0000000000000000	0x0000000000000000
+0x7fffe88f2f38:	0x0000000000000000	0x0000000000000000
+0x7fffe88f2f48:	0xbe2d942097e84b00	0x0000000000000000
+0x7fffe88f2f58:	0x00007ffff7a9c800	0x00007fffe88f36c0
+0x7fffe88f2f68:	0xffffffffffffff78	0x0000000000000000
+0x7fffe88f2f78:	0x00007ffff7b29ecc	0x0000000000000000
+0x7fffe88f2f88:	0x0000000000000000	0x0000000000000000
+0x7fffe88f2f98:	0x0000000000000000	0x0000000000000000
+0x7fffe88f2fa8:	0x0000000000000000	0x0000000000000000
+
+===== SHAREDLIBS =====
+From                To                  Syms Read   Shared Object Library
+0x00007ffff7fc6000  0x00007ffff7ff0195  Yes (*)     /lib64/ld-linux-x86-64.so.2
+0x00007ffff7ed9420  0x00007ffff7f573a6  Yes (*)     /lib/x86_64-linux-gnu/libm.so.6
+0x00007ffff7e51740  0x00007ffff7e9cb3c  Yes (*)     /lib/x86_64-linux-gnu/libvulkan.so.1
+0x00007ffff7d58fa0  0x00007ffff7d79e20  Yes (*)     /lib/x86_64-linux-gnu/libmvec.so.1
+0x00007ffff7a28800  0x00007ffff7bb0039  Yes (*)     /lib/x86_64-linux-gnu/libc.so.6
+0x00007ffff6e576c0  0x00007ffff711e922  Yes (*)     /lib/x86_64-linux-gnu/libvulkan_dzn.so
+0x00007ffff7d36260  0x00007ffff7d47c80  Yes (*)     /lib/x86_64-linux-gnu/libz.so.1
+0x00007ffff7c7e400  0x00007ffff7d247b2  Yes (*)     /lib/x86_64-linux-gnu/libzstd.so.1
+0x00007ffff7c68780  0x00007ffff7c73931  Yes (*)     /lib/x86_64-linux-gnu/libdrm.so.2
+0x00007ffff7c45660  0x00007ffff7c57ebe  Yes (*)     /lib/x86_64-linux-gnu/libxcb.so.1
+0x00007ffff7c36040  0x00007ffff7c3611f  Yes (*)     /lib/x86_64-linux-gnu/libX11-xcb.so.1
+0x00007ffff7c300e0  0x00007ffff7c3114c  Yes (*)     /lib/x86_64-linux-gnu/libxcb-dri3.so.0
+0x00007ffff7c2a0a0  0x00007ffff7c2a8ba  Yes (*)     /lib/x86_64-linux-gnu/libxcb-present.so.0
+0x00007ffff7c220a0  0x00007ffff7c24789  Yes (*)     /lib/x86_64-linux-gnu/libxcb-xfixes.so.0
+0x00007ffff7c19100  0x00007ffff7c1b2c6  Yes (*)     /lib/x86_64-linux-gnu/libxcb-sync.so.1
+0x00007ffff6df60c0  0x00007ffff6dfac57  Yes (*)     /lib/x86_64-linux-gnu/libxcb-randr.so.0
+0x00007ffff79fc0e0  0x00007ffff79fcb07  Yes (*)     /lib/x86_64-linux-gnu/libxcb-shm.so.0
+0x00007ffff79f7180  0x00007ffff79f7450  Yes (*)     /lib/x86_64-linux-gnu/libxshmfence.so.1
+0x00007ffff6de4580  0x00007ffff6de9b84  Yes (*)     /lib/x86_64-linux-gnu/libwayland-client.so.0
+0x00007ffff6dae2c0  0x00007ffff6dc221a  Yes (*)     /lib/x86_64-linux-gnu/libdisplay-info.so.1
+0x00007ffff6d82210  0x00007ffff6da0473  Yes (*)     /lib/x86_64-linux-gnu/libexpat.so.1
+0x00007ffff6aa55c0  0x00007ffff6be4ce2  Yes (*)     /lib/x86_64-linux-gnu/libstdc++.so.6
+0x00007ffff6d54780  0x00007ffff6d77745  Yes (*)     /lib/x86_64-linux-gnu/libgcc_s.so.1
+0x00007ffff6d4b360  0x00007ffff6d4c042  Yes (*)     /lib/x86_64-linux-gnu/libXau.so.6
+0x00007ffff6d441a0  0x00007ffff6d45a89  Yes (*)     /lib/x86_64-linux-gnu/libXdmcp.so.6
+0x00007ffff6d38460  0x00007ffff6d3e07a  Yes (*)     /lib/x86_64-linux-gnu/libffi.so.8
+0x00007ffff6d24de0  0x00007ffff6d2f4f6  Yes (*)     /lib/x86_64-linux-gnu/libbsd.so.0
+0x00007ffff6d13160  0x00007ffff6d1ba7a  Yes (*)     /lib/x86_64-linux-gnu/libmd.so.0
+0x00007ffff6cf2040  0x00007ffff6cf2105  Yes (*)     /lib/x86_64-linux-gnu/libpthread.so.0
+0x00007ffff6ced040  0x00007ffff6ced105  Yes (*)     /lib/x86_64-linux-gnu/libdl.so.2
+0x00007ffff61fefa0  0x00007ffff6279e81  Yes (*)     /usr/lib/wsl/lib/libdxcore.so
+0x00007ffff6ce8080  0x00007ffff6ce82b1  Yes (*)     /lib/x86_64-linux-gnu/librt.so.1
+0x00007fffec6aefa0  0x00007ffff09553d1  Yes (*)     /usr/lib/wsl/lib/libnvidia-gpucomp.so
+0x00007fffc8301c50  0x00007fffca26a599  Yes (*)     /usr/lib/wsl/drivers/iigd_dch.inf_amd64_ddb53cb1881d8c95/libigc.so
+0x00007fffd1c9f8f0  0x00007fffd304a4f3  Yes (*)     /usr/lib/wsl/drivers/iigd_dch.inf_amd64_ddb53cb1881d8c95/libLLVM-14.so
+(*): Shared library is missing debugging information.
+
+===== MAPPINGS =====
+process 14182
+Mapped address spaces:
+
+          Start Addr           End Addr       Size     Offset  Perms  objfile
+      0x555555554000     0x555555654000   0x100000        0x0  r--p   /home/dministrator/re4x-linux-build/src/ffmpeg/ffmpeg_g
+      0x555555654000     0x55555649f000   0xe4b000   0x100000  r-xp   /home/dministrator/re4x-linux-build/src/ffmpeg/ffmpeg_g
+      0x55555649f000     0x555556882000   0x3e3000   0xf4b000  r--p   /home/dministrator/re4x-linux-build/src/ffmpeg/ffmpeg_g
+      0x555556882000     0x555556934000    0xb2000  0x132d000  r--p   /home/dministrator/re4x-linux-build/src/ffmpeg/ffmpeg_g
+      0x555556934000     0x555556936000     0x2000  0x13df000  rw-p   /home/dministrator/re4x-linux-build/src/ffmpeg/ffmpeg_g
+      0x555556936000     0x555556b45000   0x20f000        0x0  rw-p   [heap]
+      0x555556b45000     0x55556647e000  0xf939000        0x0  rw-p   [heap]
+      0x7fff70000000     0x7fff70042000    0x42000        0x0  rw-p   
+      0x7fff70042000     0x7fff74000000  0x3fbe000        0x0  ---p   
+      0x7fff78000000     0x7fff78040000    0x40000        0x0  rw-p   
+      0x7fff78040000     0x7fff7c000000  0x3fc0000        0x0  ---p   
+      0x7fff7d27e000     0x7fff7d27f000     0x1000        0x0  ---p   
+      0x7fff7d27f000     0x7fff7da7f000   0x800000        0x0  rw-p   
+      0x7fff7da7f000     0x7fff7da80000     0x1000        0x0  ---p   
+      0x7fff7da80000     0x7fff7e280000   0x800000        0x0  rw-p   
+      0x7fff7e280000     0x7fff7e281000     0x1000        0x0  ---p   
+      0x7fff7e281000     0x7fff7ea81000   0x800000        0x0  rw-p   
+      0x7fff7ea81000     0x7fff7ea82000     0x1000        0x0  ---p   
+      0x7fff7ea82000     0x7fff7f282000   0x800000        0x0  rw-p   
+      0x7fff7f282000     0x7fff7f283000     0x1000        0x0  ---p   
+      0x7fff7f283000     0x7fff7fa83000   0x800000        0x0  rw-p   
+      0x7fff7fa83000     0x7fff7fa84000     0x1000        0x0  ---p   
+      0x7fff7fa84000     0x7fff80284000   0x800000        0x0  rw-p   
+      0x7fff80284000     0x7fff80285000     0x1000        0x0  ---p   
+      0x7fff80285000     0x7fff80a85000   0x800000        0x0  rw-p   
+      0x7fff80a85000     0x7fff80a86000     0x1000        0x0  ---p   
+      0x7fff80a86000     0x7fff81286000   0x800000        0x0  rw-p   
+      0x7fff81286000     0x7fff81287000     0x1000        0x0  ---p   
+      0x7fff81287000     0x7fff81a87000   0x800000        0x0  rw-p   
+      0x7fff81a87000     0x7fff81a88000     0x1000        0x0  ---p   
+      0x7fff81a88000     0x7fff82288000   0x800000        0x0  rw-p   
+      0x7fff82288000     0x7fff82289000     0x1000        0x0  ---p   
+      0x7fff82289000     0x7fff82a89000   0x800000        0x0  rw-p   
+      0x7fff82a89000     0x7fff82a8a000     0x1000        0x0  ---p   
+      0x7fff82a8a000     0x7fff8328a000   0x800000        0x0  rw-p   
+      0x7fff8328a000     0x7fff8328b000     0x1000        0x0  ---p   
+      0x7fff8328b000     0x7fff83a8b000   0x800000        0x0  rw-p   
+      0x7fff83a8b000     0x7fff83a8c000     0x1000        0x0  ---p   
+      0x7fff83a8c000     0x7fff8428c000   0x800000        0x0  rw-p   
+      0x7fff8428c000     0x7fff8428d000     0x1000        0x0  ---p   
+      0x7fff8428d000     0x7fff84a8d000   0x800000        0x0  rw-p   
+      0x7fff84a8d000     0x7fff84a8e000     0x1000        0x0  ---p   
+      0x7fff84a8e000     0x7fff8528e000   0x800000        0x0  rw-p   
+      0x7fff8528e000     0x7fff8528f000     0x1000        0x0  ---p   
+      0x7fff8528f000     0x7fff85a8f000   0x800000        0x0  rw-p   
+      0x7fff85a8f000     0x7fff85a90000     0x1000        0x0  ---p   
+      0x7fff85a90000     0x7fff86290000   0x800000        0x0  rw-p   
+      0x7fff867fd000     0x7fff867fe000     0x1000        0x0  ---p   
+      0x7fff867fe000     0x7fff86ffe000   0x800000        0x0  rw-p   
+      0x7fff86ffe000     0x7fff86fff000     0x1000        0x0  ---p   
+      0x7fff86fff000     0x7fff877ff000   0x800000        0x0  rw-p   
+      0x7fff877ff000     0x7fff87800000     0x1000        0x0  ---p   
+      0x7fff87800000     0x7fff8bfaa000  0x47aa000        0x0  rw-p   
+      0x7fff8bfaa000     0x7fff8c000000    0x56000        0x0  ---p   
+      0x7fff8c000000     0x7fff8fd66000  0x3d66000        0x0  rw-p   
+      0x7fff8fd66000     0x7fff90000000   0x29a000        0x0  ---p   
+      0x7fff90000000     0x7fff93f12000  0x3f12000        0x0  rw-p   
+      0x7fff93f12000     0x7fff94000000    0xee000        0x0  ---p   
+      0x7fff94716000     0x7fff94717000     0x1000        0x0  ---p   
+      0x7fff94717000     0x7fff94f17000   0x800000        0x0  rw-p   
+      0x7fff94f17000     0x7fff94f18000     0x1000        0x0  ---p   
+      0x7fff94f18000     0x7fff95718000   0x800000        0x0  rw-p   
+      0x7fff95718000     0x7fff95719000     0x1000        0x0  ---p   
+      0x7fff95719000     0x7fff95f19000   0x800000        0x0  rw-p   
+      0x7fff95f19000     0x7fff95f1a000     0x1000        0x0  ---p   
+      0x7fff95f1a000     0x7fff9671a000   0x800000        0x0  rw-p   
+      0x7fff9c000000     0x7fff9c021000    0x21000        0x0  rw-p   
+      0x7fff9c021000     0x7fffa0000000  0x3fdf000        0x0  ---p   
+      0x7fffa4000000     0x7fffa4021000    0x21000        0x0  rw-p   
+      0x7fffa4021000     0x7fffa8000000  0x3fdf000        0x0  ---p   
+      0x7fffb0000000     0x7fffb0021000    0x21000        0x0  rw-p   
+      0x7fffb0021000     0x7fffb4000000  0x3fdf000        0x0  ---p   
+      0x7fffb8000000     0x7fffbbffc000  0x3ffc000        0x0  rw-p   
+      0x7fffbbffc000     0x7fffbc000000     0x4000        0x0  ---p   
+      0x7fffbc000000     0x7fffbc021000    0x21000        0x0  rw-p   
+      0x7fffbc021000     0x7fffc0000000  0x3fdf000        0x0  ---p   
+      0x7fffc0000000     0x7fffc0021000    0x21000        0x0  rw-p   
+      0x7fffc0021000     0x7fffc4000000  0x3fdf000        0x0  ---p   
+      0x7fffc808d000     0x7fffc82fa000   0x26d000        0x0  r--p   /usr/lib/wsl/drivers/iigd_dch.inf_amd64_ddb53cb1881d8c95/libigc.so
+      0x7fffc82fa000     0x7fffca26b000  0x1f71000   0x26d000  r-xp   /usr/lib/wsl/drivers/iigd_dch.inf_amd64_ddb53cb1881d8c95/libigc.so
+      0x7fffca26b000     0x7fffca996000   0x72b000  0x21de000  r--p   /usr/lib/wsl/drivers/iigd_dch.inf_amd64_ddb53cb1881d8c95/libigc.so
+      0x7fffca996000     0x7fffcac0d000   0x277000  0x2908000  r--p   /usr/lib/wsl/drivers/iigd_dch.inf_amd64_ddb53cb1881d8c95/libigc.so
+      0x7fffcac0d000     0x7fffcbf82000  0x1375000  0x2b7f000  rw-p   /usr/lib/wsl/drivers/iigd_dch.inf_amd64_ddb53cb1881d8c95/libigc.so
+      0x7fffcbf82000     0x7fffcc021000    0x9f000        0x0  rw-p   
+      0x7fffcc021000     0x7fffd0000000  0x3fdf000        0x0  ---p   
+      0x7fffd0e26000     0x7fffd0e27000     0x1000        0x0  ---p   
+      0x7fffd0e27000     0x7fffd1627000   0x800000        0x0  rw-p   
+      0x7fffd1627000     0x7fffd1c9d000   0x676000        0x0  r--p   /usr/lib/wsl/drivers/iigd_dch.inf_amd64_ddb53cb1881d8c95/libLLVM-14.so
+      0x7fffd1c9d000     0x7fffd304b000  0x13ae000   0x676000  r-xp   /usr/lib/wsl/drivers/iigd_dch.inf_amd64_ddb53cb1881d8c95/libLLVM-14.so
+      0x7fffd304b000     0x7fffd3699000   0x64e000  0x1a24000  r--p   /usr/lib/wsl/drivers/iigd_dch.inf_amd64_ddb53cb1881d8c95/libLLVM-14.so
+      0x7fffd3699000     0x7fffd369a000     0x1000  0x2072000  ---p   /usr/lib/wsl/drivers/iigd_dch.inf_amd64_ddb53cb1881d8c95/libLLVM-14.so
+      0x7fffd369a000     0x7fffd373d000    0xa3000  0x2072000  r--p   /usr/lib/wsl/drivers/iigd_dch.inf_amd64_ddb53cb1881d8c95/libLLVM-14.so
+      0x7fffd373d000     0x7fffd3747000     0xa000  0x2115000  rw-p   /usr/lib/wsl/drivers/iigd_dch.inf_amd64_ddb53cb1881d8c95/libLLVM-14.so
+      0x7fffd3747000     0x7fffd3795000    0x4e000        0x0  rw-p   
+      0x7fffd4000000     0x7fffd4021000    0x21000        0x0  rw-p   
+      0x7fffd4021000     0x7fffd8000000  0x3fdf000        0x0  ---p   
+      0x7fffd8000000     0x7fffd8021000    0x21000        0x0  rw-p   
+      0x7fffd8021000     0x7fffdc000000  0x3fdf000        0x0  ---p   
+      0x7fffdc000000     0x7fffdc021000    0x21000        0x0  rw-p   
+      0x7fffdc021000     0x7fffe0000000  0x3fdf000        0x0  ---p   
+      0x7fffe0000000     0x7fffe0021000    0x21000        0x0  rw-p   
+      0x7fffe0021000     0x7fffe4000000  0x3fdf000        0x0  ---p   
+      0x7fffe4000000     0x7fffe4021000    0x21000        0x0  rw-p   
+      0x7fffe4021000     0x7fffe8000000  0x3fdf000        0x0  ---p   
+      0x7fffe80f3000     0x7fffe80f4000     0x1000        0x0  ---p   
+      0x7fffe80f4000     0x7fffe88f4000   0x800000        0x0  rw-p   
+      0x7fffe88f4000     0x7fffe88f5000     0x1000        0x0  ---p   
+      0x7fffe88f5000     0x7fffe90f5000   0x800000        0x0  rw-p   
+      0x7fffea8f8000     0x7fffea919000    0x21000        0x0  rw-p   
+      0x7fffeb356000     0x7fffeb357000     0x1000        0x0  ---p   
+      0x7fffeb357000     0x7fffebb57000   0x800000        0x0  rw-p   
+      0x7fffebb57000     0x7fffebb58000     0x1000        0x0  ---p   
+      0x7fffebb58000     0x7fffec358000   0x800000        0x0  rw-p   
+      0x7fffec358000     0x7fffec6ae000   0x356000        0x0  r--p   /usr/lib/wsl/lib/libnvidia-gpucomp.so
+      0x7fffec6ae000     0x7ffff0956000  0x42a8000   0x356000  r-xp   /usr/lib/wsl/lib/libnvidia-gpucomp.so
+      0x7ffff0956000     0x7ffff25e7000  0x1c91000  0x45fe000  r--p   /usr/lib/wsl/lib/libnvidia-gpucomp.so
+      0x7ffff25e7000     0x7ffff2838000   0x251000  0x628e000  r--p   /usr/lib/wsl/lib/libnvidia-gpucomp.so
+      0x7ffff2838000     0x7ffff29b6000   0x17e000  0x64df000  rw-p   /usr/lib/wsl/lib/libnvidia-gpucomp.so
+      0x7ffff29b6000     0x7ffff2a65000    0xaf000        0x0  rw-p   
+      0x7ffff3195000     0x7ffff3196000     0x1000        0x0  ---p   
+      0x7ffff3196000     0x7ffff3996000   0x800000        0x0  rw-p   
+      0x7ffff619b000     0x7ffff61fe000    0x63000        0x0  r--p   /usr/lib/wsl/lib/libdxcore.so
+      0x7ffff61fe000     0x7ffff627b000    0x7d000    0x62000  r-xp   /usr/lib/wsl/lib/libdxcore.so
+      0x7ffff627b000     0x7ffff6283000     0x8000    0xde000  r--p   /usr/lib/wsl/lib/libdxcore.so
+      0x7ffff6283000     0x7ffff6284000     0x1000    0xe5000  rw-p   /usr/lib/wsl/lib/libdxcore.so
+      0x7ffff6284000     0x7ffff6288000     0x4000        0x0  rw-p   
+      0x7ffff6a00000     0x7ffff6a9d000    0x9d000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33
+      0x7ffff6a9d000     0x7ffff6be5000   0x148000    0x9d000  r-xp   /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33
+      0x7ffff6be5000     0x7ffff6c6c000    0x87000   0x1e5000  r--p   /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33
+      0x7ffff6c6c000     0x7ffff6c77000     0xb000   0x26b000  r--p   /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33
+      0x7ffff6c77000     0x7ffff6c7a000     0x3000   0x276000  rw-p   /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33
+      0x7ffff6c7a000     0x7ffff6c7e000     0x4000        0x0  rw-p   
+      0x7ffff6ce7000     0x7ffff6ce8000     0x1000        0x0  r--p   /usr/lib/x86_64-linux-gnu/librt.so.1
+      0x7ffff6ce8000     0x7ffff6ce9000     0x1000     0x1000  r-xp   /usr/lib/x86_64-linux-gnu/librt.so.1
+      0x7ffff6ce9000     0x7ffff6cea000     0x1000     0x2000  r--p   /usr/lib/x86_64-linux-gnu/librt.so.1
+      0x7ffff6cea000     0x7ffff6ceb000     0x1000     0x2000  r--p   /usr/lib/x86_64-linux-gnu/librt.so.1
+      0x7ffff6ceb000     0x7ffff6cec000     0x1000     0x3000  rw-p   /usr/lib/x86_64-linux-gnu/librt.so.1
+      0x7ffff6cec000     0x7ffff6ced000     0x1000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libdl.so.2
+      0x7ffff6ced000     0x7ffff6cee000     0x1000     0x1000  r-xp   /usr/lib/x86_64-linux-gnu/libdl.so.2
+      0x7ffff6cee000     0x7ffff6cef000     0x1000     0x2000  r--p   /usr/lib/x86_64-linux-gnu/libdl.so.2
+      0x7ffff6cef000     0x7ffff6cf0000     0x1000     0x2000  r--p   /usr/lib/x86_64-linux-gnu/libdl.so.2
+      0x7ffff6cf0000     0x7ffff6cf1000     0x1000     0x3000  rw-p   /usr/lib/x86_64-linux-gnu/libdl.so.2
+      0x7ffff6cf1000     0x7ffff6cf2000     0x1000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libpthread.so.0
+      0x7ffff6cf2000     0x7ffff6cf3000     0x1000     0x1000  r-xp   /usr/lib/x86_64-linux-gnu/libpthread.so.0
+      0x7ffff6cf3000     0x7ffff6cf4000     0x1000     0x2000  r--p   /usr/lib/x86_64-linux-gnu/libpthread.so.0
+      0x7ffff6cf4000     0x7ffff6cf5000     0x1000     0x2000  r--p   /usr/lib/x86_64-linux-gnu/libpthread.so.0
+      0x7ffff6cf5000     0x7ffff6cf6000     0x1000     0x3000  rw-p   /usr/lib/x86_64-linux-gnu/libpthread.so.0
+      0x7ffff6d11000     0x7ffff6d13000     0x2000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libmd.so.0.1.0
+      0x7ffff6d13000     0x7ffff6d1c000     0x9000     0x2000  r-xp   /usr/lib/x86_64-linux-gnu/libmd.so.0.1.0
+      0x7ffff6d1c000     0x7ffff6d1e000     0x2000     0xb000  r--p   /usr/lib/x86_64-linux-gnu/libmd.so.0.1.0
+      0x7ffff6d1e000     0x7ffff6d1f000     0x1000     0xc000  r--p   /usr/lib/x86_64-linux-gnu/libmd.so.0.1.0
+      0x7ffff6d1f000     0x7ffff6d20000     0x1000     0xd000  rw-p   /usr/lib/x86_64-linux-gnu/libmd.so.0.1.0
+      0x7ffff6d20000     0x7ffff6d24000     0x4000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libbsd.so.0.12.1
+      0x7ffff6d24000     0x7ffff6d30000     0xc000     0x4000  r-xp   /usr/lib/x86_64-linux-gnu/libbsd.so.0.12.1
+      0x7ffff6d30000     0x7ffff6d33000     0x3000    0x10000  r--p   /usr/lib/x86_64-linux-gnu/libbsd.so.0.12.1
+      0x7ffff6d33000     0x7ffff6d34000     0x1000    0x12000  r--p   /usr/lib/x86_64-linux-gnu/libbsd.so.0.12.1
+      0x7ffff6d34000     0x7ffff6d35000     0x1000    0x13000  rw-p   /usr/lib/x86_64-linux-gnu/libbsd.so.0.12.1
+      0x7ffff6d35000     0x7ffff6d36000     0x1000        0x0  rw-p   
+      0x7ffff6d36000     0x7ffff6d38000     0x2000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libffi.so.8.1.4
+      0x7ffff6d38000     0x7ffff6d3f000     0x7000     0x2000  r-xp   /usr/lib/x86_64-linux-gnu/libffi.so.8.1.4
+      0x7ffff6d3f000     0x7ffff6d40000     0x1000     0x9000  r--p   /usr/lib/x86_64-linux-gnu/libffi.so.8.1.4
+      0x7ffff6d40000     0x7ffff6d41000     0x1000     0xa000  r--p   /usr/lib/x86_64-linux-gnu/libffi.so.8.1.4
+      0x7ffff6d41000     0x7ffff6d42000     0x1000     0xb000  rw-p   /usr/lib/x86_64-linux-gnu/libffi.so.8.1.4
+      0x7ffff6d42000     0x7ffff6d44000     0x2000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0
+      0x7ffff6d44000     0x7ffff6d46000     0x2000     0x2000  r-xp   /usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0
+      0x7ffff6d46000     0x7ffff6d48000     0x2000     0x4000  r--p   /usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0
+      0x7ffff6d48000     0x7ffff6d49000     0x1000     0x5000  r--p   /usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0
+      0x7ffff6d49000     0x7ffff6d4a000     0x1000     0x6000  rw-p   /usr/lib/x86_64-linux-gnu/libXdmcp.so.6.0.0
+      0x7ffff6d4a000     0x7ffff6d4b000     0x1000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libXau.so.6.0.0
+      0x7ffff6d4b000     0x7ffff6d4d000     0x2000     0x1000  r-xp   /usr/lib/x86_64-linux-gnu/libXau.so.6.0.0
+      0x7ffff6d4d000     0x7ffff6d4e000     0x1000     0x3000  r--p   /usr/lib/x86_64-linux-gnu/libXau.so.6.0.0
+      0x7ffff6d4e000     0x7ffff6d4f000     0x1000     0x3000  r--p   /usr/lib/x86_64-linux-gnu/libXau.so.6.0.0
+      0x7ffff6d4f000     0x7ffff6d50000     0x1000     0x4000  rw-p   /usr/lib/x86_64-linux-gnu/libXau.so.6.0.0
+      0x7ffff6d50000     0x7ffff6d54000     0x4000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+      0x7ffff6d54000     0x7ffff6d78000    0x24000     0x4000  r-xp   /usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+      0x7ffff6d78000     0x7ffff6d7c000     0x4000    0x28000  r--p   /usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+      0x7ffff6d7c000     0x7ffff6d7d000     0x1000    0x2b000  r--p   /usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+      0x7ffff6d7d000     0x7ffff6d7e000     0x1000    0x2c000  rw-p   /usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+      0x7ffff6d7e000     0x7ffff6d82000     0x4000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libexpat.so.1.9.1
+      0x7ffff6d82000     0x7ffff6da1000    0x1f000     0x4000  r-xp   /usr/lib/x86_64-linux-gnu/libexpat.so.1.9.1
+      0x7ffff6da1000     0x7ffff6da9000     0x8000    0x23000  r--p   /usr/lib/x86_64-linux-gnu/libexpat.so.1.9.1
+      0x7ffff6da9000     0x7ffff6dab000     0x2000    0x2b000  r--p   /usr/lib/x86_64-linux-gnu/libexpat.so.1.9.1
+      0x7ffff6dab000     0x7ffff6dac000     0x1000    0x2d000  rw-p   /usr/lib/x86_64-linux-gnu/libexpat.so.1.9.1
+      0x7ffff6dac000     0x7ffff6dae000     0x2000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libdisplay-info.so.0.1.1
+      0x7ffff6dae000     0x7ffff6dc3000    0x15000     0x2000  r-xp   /usr/lib/x86_64-linux-gnu/libdisplay-info.so.0.1.1
+      0x7ffff6dc3000     0x7ffff6ddd000    0x1a000    0x17000  r--p   /usr/lib/x86_64-linux-gnu/libdisplay-info.so.0.1.1
+      0x7ffff6ddd000     0x7ffff6dde000     0x1000    0x30000  r--p   /usr/lib/x86_64-linux-gnu/libdisplay-info.so.0.1.1
+      0x7ffff6dde000     0x7ffff6ddf000     0x1000    0x31000  rw-p   /usr/lib/x86_64-linux-gnu/libdisplay-info.so.0.1.1
+      0x7ffff6ddf000     0x7ffff6de4000     0x5000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libwayland-client.so.0.22.0
+      0x7ffff6de4000     0x7ffff6dea000     0x6000     0x5000  r-xp   /usr/lib/x86_64-linux-gnu/libwayland-client.so.0.22.0
+      0x7ffff6dea000     0x7ffff6dec000     0x2000     0xb000  r--p   /usr/lib/x86_64-linux-gnu/libwayland-client.so.0.22.0
+      0x7ffff6dec000     0x7ffff6dee000     0x2000     0xd000  r--p   /usr/lib/x86_64-linux-gnu/libwayland-client.so.0.22.0
+      0x7ffff6dee000     0x7ffff6def000     0x1000     0xf000  rw-p   /usr/lib/x86_64-linux-gnu/libwayland-client.so.0.22.0
+      0x7ffff6def000     0x7ffff6df6000     0x7000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libxcb-randr.so.0.1.0
+      0x7ffff6df6000     0x7ffff6dfb000     0x5000     0x7000  r-xp   /usr/lib/x86_64-linux-gnu/libxcb-randr.so.0.1.0
+      0x7ffff6dfb000     0x7ffff6dfe000     0x3000     0xc000  r--p   /usr/lib/x86_64-linux-gnu/libxcb-randr.so.0.1.0
+      0x7ffff6dfe000     0x7ffff6dff000     0x1000     0xf000  r--p   /usr/lib/x86_64-linux-gnu/libxcb-randr.so.0.1.0
+      0x7ffff6dff000     0x7ffff6e00000     0x1000    0x10000  rw-p   /usr/lib/x86_64-linux-gnu/libxcb-randr.so.0.1.0
+      0x7ffff6e00000     0x7ffff6e54000    0x54000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libvulkan_dzn.so
+      0x7ffff6e54000     0x7ffff711f000   0x2cb000    0x54000  r-xp   /usr/lib/x86_64-linux-gnu/libvulkan_dzn.so
+      0x7ffff711f000     0x7ffff794e000   0x82f000   0x31f000  r--p   /usr/lib/x86_64-linux-gnu/libvulkan_dzn.so
+      0x7ffff794e000     0x7ffff79ed000    0x9f000   0xb4e000  r--p   /usr/lib/x86_64-linux-gnu/libvulkan_dzn.so
+      0x7ffff79ed000     0x7ffff79f1000     0x4000   0xbed000  rw-p   /usr/lib/x86_64-linux-gnu/libvulkan_dzn.so
+      0x7ffff79f1000     0x7ffff79f3000     0x2000        0x0  rw-p   
+      0x7ffff79f6000     0x7ffff79f7000     0x1000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libxshmfence.so.1.0.0
+      0x7ffff79f7000     0x7ffff79f8000     0x1000     0x1000  r-xp   /usr/lib/x86_64-linux-gnu/libxshmfence.so.1.0.0
+      0x7ffff79f8000     0x7ffff79f9000     0x1000     0x2000  r--p   /usr/lib/x86_64-linux-gnu/libxshmfence.so.1.0.0
+      0x7ffff79f9000     0x7ffff79fa000     0x1000     0x2000  r--p   /usr/lib/x86_64-linux-gnu/libxshmfence.so.1.0.0
+      0x7ffff79fa000     0x7ffff79fb000     0x1000     0x3000  rw-p   /usr/lib/x86_64-linux-gnu/libxshmfence.so.1.0.0
+      0x7ffff79fb000     0x7ffff79fc000     0x1000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libxcb-shm.so.0.0.0
+      0x7ffff79fc000     0x7ffff79fd000     0x1000     0x1000  r-xp   /usr/lib/x86_64-linux-gnu/libxcb-shm.so.0.0.0
+      0x7ffff79fd000     0x7ffff79fe000     0x1000     0x2000  r--p   /usr/lib/x86_64-linux-gnu/libxcb-shm.so.0.0.0
+      0x7ffff79fe000     0x7ffff79ff000     0x1000     0x2000  r--p   /usr/lib/x86_64-linux-gnu/libxcb-shm.so.0.0.0
+      0x7ffff79ff000     0x7ffff7a00000     0x1000     0x3000  rw-p   /usr/lib/x86_64-linux-gnu/libxcb-shm.so.0.0.0
+      0x7ffff7a00000     0x7ffff7a28000    0x28000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7a28000     0x7ffff7bb1000   0x189000    0x28000  r-xp   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7bb1000     0x7ffff7c00000    0x4f000   0x1b1000  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7c00000     0x7ffff7c04000     0x4000   0x1ff000  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7c04000     0x7ffff7c06000     0x2000   0x203000  rw-p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7c06000     0x7ffff7c13000     0xd000        0x0  rw-p   
+      0x7ffff7c16000     0x7ffff7c19000     0x3000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libxcb-sync.so.1.0.0
+      0x7ffff7c19000     0x7ffff7c1c000     0x3000     0x3000  r-xp   /usr/lib/x86_64-linux-gnu/libxcb-sync.so.1.0.0
+      0x7ffff7c1c000     0x7ffff7c1d000     0x1000     0x6000  r--p   /usr/lib/x86_64-linux-gnu/libxcb-sync.so.1.0.0
+      0x7ffff7c1d000     0x7ffff7c1e000     0x1000     0x7000  r--p   /usr/lib/x86_64-linux-gnu/libxcb-sync.so.1.0.0
+      0x7ffff7c1e000     0x7ffff7c1f000     0x1000     0x8000  rw-p   /usr/lib/x86_64-linux-gnu/libxcb-sync.so.1.0.0
+      0x7ffff7c1f000     0x7ffff7c22000     0x3000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libxcb-xfixes.so.0.0.0
+      0x7ffff7c22000     0x7ffff7c25000     0x3000     0x3000  r-xp   /usr/lib/x86_64-linux-gnu/libxcb-xfixes.so.0.0.0
+      0x7ffff7c25000     0x7ffff7c27000     0x2000     0x6000  r--p   /usr/lib/x86_64-linux-gnu/libxcb-xfixes.so.0.0.0
+      0x7ffff7c27000     0x7ffff7c28000     0x1000     0x7000  r--p   /usr/lib/x86_64-linux-gnu/libxcb-xfixes.so.0.0.0
+      0x7ffff7c28000     0x7ffff7c29000     0x1000     0x8000  rw-p   /usr/lib/x86_64-linux-gnu/libxcb-xfixes.so.0.0.0
+      0x7ffff7c29000     0x7ffff7c2a000     0x1000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libxcb-present.so.0.0.0
+      0x7ffff7c2a000     0x7ffff7c2b000     0x1000     0x1000  r-xp   /usr/lib/x86_64-linux-gnu/libxcb-present.so.0.0.0
+      0x7ffff7c2b000     0x7ffff7c2c000     0x1000     0x2000  r--p   /usr/lib/x86_64-linux-gnu/libxcb-present.so.0.0.0
+      0x7ffff7c2c000     0x7ffff7c2d000     0x1000     0x2000  r--p   /usr/lib/x86_64-linux-gnu/libxcb-present.so.0.0.0
+      0x7ffff7c2d000     0x7ffff7c2e000     0x1000     0x3000  rw-p   /usr/lib/x86_64-linux-gnu/libxcb-present.so.0.0.0
+      0x7ffff7c2e000     0x7ffff7c30000     0x2000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0
+      0x7ffff7c30000     0x7ffff7c32000     0x2000     0x2000  r-xp   /usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0
+      0x7ffff7c32000     0x7ffff7c33000     0x1000     0x4000  r--p   /usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0
+      0x7ffff7c33000     0x7ffff7c34000     0x1000     0x4000  r--p   /usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0
+      0x7ffff7c34000     0x7ffff7c35000     0x1000     0x5000  rw-p   /usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0
+      0x7ffff7c35000     0x7ffff7c36000     0x1000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libX11-xcb.so.1.0.0
+      0x7ffff7c36000     0x7ffff7c37000     0x1000     0x1000  r-xp   /usr/lib/x86_64-linux-gnu/libX11-xcb.so.1.0.0
+      0x7ffff7c37000     0x7ffff7c38000     0x1000     0x2000  r--p   /usr/lib/x86_64-linux-gnu/libX11-xcb.so.1.0.0
+      0x7ffff7c38000     0x7ffff7c39000     0x1000     0x2000  r--p   /usr/lib/x86_64-linux-gnu/libX11-xcb.so.1.0.0
+      0x7ffff7c39000     0x7ffff7c3a000     0x1000     0x3000  rw-p   /usr/lib/x86_64-linux-gnu/libX11-xcb.so.1.0.0
+      0x7ffff7c3a000     0x7ffff7c45000     0xb000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0
+      0x7ffff7c45000     0x7ffff7c58000    0x13000     0xb000  r-xp   /usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0
+      0x7ffff7c58000     0x7ffff7c61000     0x9000    0x1e000  r--p   /usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0
+      0x7ffff7c61000     0x7ffff7c62000     0x1000    0x26000  r--p   /usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0
+      0x7ffff7c62000     0x7ffff7c63000     0x1000    0x27000  rw-p   /usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0
+      0x7ffff7c63000     0x7ffff7c68000     0x5000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libdrm.so.2.134.0
+      0x7ffff7c68000     0x7ffff7c74000     0xc000     0x5000  r-xp   /usr/lib/x86_64-linux-gnu/libdrm.so.2.134.0
+      0x7ffff7c74000     0x7ffff7c78000     0x4000    0x11000  r--p   /usr/lib/x86_64-linux-gnu/libdrm.so.2.134.0
+      0x7ffff7c78000     0x7ffff7c79000     0x1000    0x15000  r--p   /usr/lib/x86_64-linux-gnu/libdrm.so.2.134.0
+      0x7ffff7c79000     0x7ffff7c7a000     0x1000    0x16000  rw-p   /usr/lib/x86_64-linux-gnu/libdrm.so.2.134.0
+      0x7ffff7c7a000     0x7ffff7c7e000     0x4000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libzstd.so.1.5.5
+      0x7ffff7c7e000     0x7ffff7d25000    0xa7000     0x4000  r-xp   /usr/lib/x86_64-linux-gnu/libzstd.so.1.5.5
+      0x7ffff7d25000     0x7ffff7d32000     0xd000    0xab000  r--p   /usr/lib/x86_64-linux-gnu/libzstd.so.1.5.5
+      0x7ffff7d32000     0x7ffff7d33000     0x1000    0xb7000  r--p   /usr/lib/x86_64-linux-gnu/libzstd.so.1.5.5
+      0x7ffff7d33000     0x7ffff7d34000     0x1000    0xb8000  rw-p   /usr/lib/x86_64-linux-gnu/libzstd.so.1.5.5
+      0x7ffff7d34000     0x7ffff7d36000     0x2000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libz.so.1.3
+      0x7ffff7d36000     0x7ffff7d48000    0x12000     0x2000  r-xp   /usr/lib/x86_64-linux-gnu/libz.so.1.3
+      0x7ffff7d48000     0x7ffff7d4e000     0x6000    0x14000  r--p   /usr/lib/x86_64-linux-gnu/libz.so.1.3
+      0x7ffff7d4e000     0x7ffff7d4f000     0x1000    0x1a000  r--p   /usr/lib/x86_64-linux-gnu/libz.so.1.3
+      0x7ffff7d4f000     0x7ffff7d50000     0x1000    0x1b000  rw-p   /usr/lib/x86_64-linux-gnu/libz.so.1.3
+      0x7ffff7d50000     0x7ffff7d52000     0x2000        0x0  rw-p   
+      0x7ffff7d52000     0x7ffff7d58000     0x6000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libmvec.so.1
+      0x7ffff7d58000     0x7ffff7d7a000    0x22000     0x6000  r-xp   /usr/lib/x86_64-linux-gnu/libmvec.so.1
+      0x7ffff7d7a000     0x7ffff7e49000    0xcf000    0x28000  r--p   /usr/lib/x86_64-linux-gnu/libmvec.so.1
+      0x7ffff7e49000     0x7ffff7e4a000     0x1000    0xf7000  r--p   /usr/lib/x86_64-linux-gnu/libmvec.so.1
+      0x7ffff7e4a000     0x7ffff7e4b000     0x1000    0xf8000  rw-p   /usr/lib/x86_64-linux-gnu/libmvec.so.1
+      0x7ffff7e4b000     0x7ffff7e51000     0x6000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libvulkan.so.1.3.275
+      0x7ffff7e51000     0x7ffff7e9d000    0x4c000     0x6000  r-xp   /usr/lib/x86_64-linux-gnu/libvulkan.so.1.3.275
+      0x7ffff7e9d000     0x7ffff7ec7000    0x2a000    0x52000  r--p   /usr/lib/x86_64-linux-gnu/libvulkan.so.1.3.275
+      0x7ffff7ec7000     0x7ffff7ec8000     0x1000    0x7b000  r--p   /usr/lib/x86_64-linux-gnu/libvulkan.so.1.3.275
+      0x7ffff7ec8000     0x7ffff7ec9000     0x1000    0x7c000  rw-p   /usr/lib/x86_64-linux-gnu/libvulkan.so.1.3.275
+      0x7ffff7ec9000     0x7ffff7ed9000    0x10000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libm.so.6
+      0x7ffff7ed9000     0x7ffff7f58000    0x7f000    0x10000  r-xp   /usr/lib/x86_64-linux-gnu/libm.so.6
+      0x7ffff7f58000     0x7ffff7fb0000    0x58000    0x8f000  r--p   /usr/lib/x86_64-linux-gnu/libm.so.6
+      0x7ffff7fb0000     0x7ffff7fb1000     0x1000    0xe7000  r--p   /usr/lib/x86_64-linux-gnu/libm.so.6
+      0x7ffff7fb1000     0x7ffff7fb2000     0x1000    0xe8000  rw-p   /usr/lib/x86_64-linux-gnu/libm.so.6
+      0x7ffff7fbd000     0x7ffff7fbf000     0x2000        0x0  rw-p   
+      0x7ffff7fbf000     0x7ffff7fc3000     0x4000        0x0  r--p   [vvar]
+      0x7ffff7fc3000     0x7ffff7fc5000     0x2000        0x0  r-xp   [vdso]
+      0x7ffff7fc5000     0x7ffff7fc6000     0x1000        0x0  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7fc6000     0x7ffff7ff1000    0x2b000     0x1000  r-xp   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ff1000     0x7ffff7ffb000     0xa000    0x2c000  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ffb000     0x7ffff7ffd000     0x2000    0x36000  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ffd000     0x7ffff7fff000     0x2000    0x38000  rw-p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffffffde000     0x7ffffffff000    0x21000        0x0  rw-p   [stack]

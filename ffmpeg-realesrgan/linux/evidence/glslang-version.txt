@@ -1,0 +1,13 @@
+34:project(glslang
+35-    LANGUAGES CXX)
+36-
+37-# increase to 3.1 once all major distributions
+38-# include a version of CMake >= 3.1
+# Revision history for `glslang`
+
+All notable changes to this project will be documented in this file.
+This project adheres to [Semantic Versioning](https://semver.org/).
+
+## 11.0.0 2020-07-20
+
+### Breaking changes
