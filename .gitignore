@@ -25,9 +25,11 @@ tools/build/
 # 误把 workpath 写成 ..toolsbuild 时产生的产物
 server/..toolsbuild/
 
-# 大型二进制文件（需用户自行下载，详见 README.md）
+# 大型二进制文件（准备方法见 docs/development.md）
 tools/ffmpeg.exe
 tools/ffprobe.exe
+tools/linux/ffmpeg
+tools/linux/ffmpeg.sha256
 tools/models/
 tools/realesrgan-ncnn-vulkan.exe
 tools/realesrgan-ncnn-vulkan.exe.bak
