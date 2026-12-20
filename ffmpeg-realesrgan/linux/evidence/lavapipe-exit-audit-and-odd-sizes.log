@@ -1,0 +1,34 @@
+[official] png_rgb24                    exit=   0 signal=None out=True png_ok=True
+[official] png_rgba_gradient            exit=   0 signal=None out=True png_ok=True
+[official] png_rgba_checker             exit=   0 signal=None out=True png_ok=True
+[official] png_la_gray_alpha            exit=   0 signal=None out=True png_ok=True
+[official] bmp_bgr24                    exit=   0 signal=None out=True png_ok=True
+[official] bmp_bgra                     exit=   0 signal=None out=True png_ok=True
+[official] tiff_rgb24                   exit=   0 signal=None out=True png_ok=True
+[official] tiff_rgba                    exit=   0 signal=None out=True png_ok=True
+[official] webp_argb_opaque             exit=   0 signal=None out=True png_ok=True
+[official] webp_argb_lossless_alpha     exit=   0 signal=None out=True png_ok=True
+[official] webp_yuva420p_lossy_alpha    exit=   0 signal=None out=True png_ok=True
+[official] png_rgb48be                  exit=   0 signal=None out=True png_ok=True
+[official] png_rgba64be                 exit=   0 signal=None out=True png_ok=True
+[official] png_gray8                    exit=   0 signal=None out=True png_ok=True
+[official] png_gray16be                 exit=   0 signal=None out=True png_ok=True
+[official] png_pal8                     exit=   0 signal=None out=True png_ok=True
+[official] png_pal8_trns                exit=   0 signal=None out=True png_ok=True
+[official] jpeg_yuvj420p                exit=   0 signal=None out=True png_ok=True
+[odd] rgba_png_3x5                 in=rgba exit=   0 out=True passed=True
+[odd] rgba_png_5x7                 in=rgba exit=   0 out=True passed=True
+[odd] rgba_png_7x3                 in=rgba exit=   0 out=True passed=True
+[odd] rgba_png_9x17                in=rgba exit=   0 out=True passed=True
+[odd] rgba_png_13x11               in=rgba exit=   0 out=True passed=True
+[odd] rgba_png_17x19               in=rgba exit=   0 out=True passed=True
+[odd] rgba_png_23x25               in=rgba exit=   0 out=True passed=True
+[odd] rgba_png_25x9                in=rgba exit=   0 out=True passed=True
+[odd] rgba_png_31x17               in=rgba exit=   0 out=True passed=True
+[odd] rgba_png_33x35               in=rgba exit=   0 out=True passed=True
+[odd] rgba_png_47x29               in=rgba exit=   0 out=True passed=True
+[odd] rgba_png_63x65               in=rgba exit=   0 out=True passed=True
+[odd] rgba_webp_lossy_25x19        in=yuva420p exit=   0 out=True passed=True
+OFFICIAL: exit_zero=True output_valid=True (18 cases)
+ODD_SIZES: 13/13 passed
+JSON report: /home/dministrator/re4x-linux-build/out/lavapipe-alpha-verify-final.json

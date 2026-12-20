@@ -1,0 +1,11 @@
+lavapipe final candidate output: (128, 256, 3)
+windows reference overall mean RGB= [84.01, 87.73, 86.81]
+  red-strip mean RGB= (251.8, 3.9, 0.1)
+  green-strip mean RGB= (0.0, 248.8, 3.5)
+  blue-strip mean RGB= (1.2, 11.5, 254.9)
+lavapipe final overall mean RGB= [84.0, 87.73, 86.81]
+  red-strip mean RGB= (251.8, 3.9, 0.1)
+  green-strip mean RGB= (0.0, 248.8, 3.5)
+  blue-strip mean RGB= (1.2, 11.5, 254.9)
+lavapipe vs windows ref: MAE=0.0129 max=2 identical=96.6%
+if R/B swapped: MAE=113.30
