@@ -99,7 +99,7 @@ cargo run --manifest-path xtask/Cargo.toml -- smoke --target linux --wait 4
 ## 发布流程
 
 1. **更新说明**：维护 `CHANGELOG.md` 顶部的未发布小节，并按源码仓库中的 `release-template.md` 准备 `release/vX.Y.Z-notes.md`，替换 `{{TAG}}`、`{{PREV_TAG}}`、`{{FIXES}}`，不要写虚假日期。
-2. **确定版本**：运行 `xtask version X.Y.Z`，同步根 README 的发布状态、`RELEASE_INFO.txt` 与更新日志。
+2. **确定版本**：运行 `xtask version X.Y.Z`，同步 `RELEASE_INFO.txt` 与更新日志。
 3. **检查与测试**：在对应平台运行 `xtask check`、`xtask test`、必要的 Rust/滤镜专项测试，全部通过后再打包。
 4. **构建发行包**：分别在 Windows 和 Linux 宿主运行 `xtask package --target <平台>`，记录最终归档大小与 SHA-256。
 5. **自动冒烟**：分别运行 `xtask smoke --target <平台>`；失败时可用 `--keep` 保留现场。
@@ -111,5 +111,3 @@ GitHub CLI 示例：
 ```powershell
 gh release create vX.Y.Z release/RE4x-SD-Enhance-vX.Y.Z-windows-x86_64.zip release/RE4x-SD-Enhance-vX.Y.Z-linux-x86_64.tar.gz --repo hu568/RE4x --title "RE4x SD Enhance vX.Y.Z" --notes-file release/vX.Y.Z-notes.md
 ```
-
-当前 v3.1.0 仍处于本地验收阶段；除非维护者明确决定发布，否则不要提交、推送或创建 GitHub Release。
