@@ -129,7 +129,7 @@
 
 - **视频输出格式 AVI → MOV**（[issue #2](https://github.com/hu568/RE4x/issues/2)）: 原 `avi` 选项形同虚设——合并逻辑 `out_ext = 'gif' if output_format == 'gif' else 'mp4'` 把非 gif 一律输出为 `.mp4`，UI 却提供 avi 选项，功能与界面不一致。现将视频输出格式改为 `mp4 / mov / gif`：合并逻辑简化为 `out_ext = output_format`，MOV 复用 MP4 合并命令（libx264 + yuv420p + 音频 copy），ffmpeg 按 `.mov` 扩展名自动选择 mov muxer；AVI 源视频的读取（demuxer 白名单）保留不变
 - **ffmpeg 白名单显式补 mov muxer**: configure 增加 `--enable-muxer=mov` 并重新构建最小版（mov 与 mp4 同源 `movenc.c`，此前随 mp4 一并注册，此次显式化以自文档化；体积不变约 7.5MB）
-- **测试与文档**: 新增 MOV 视频端到端回归测试（真实引擎 + 抽帧验证容器可解码）；`test_parse_params_video_formats` 断言同步为 mp4/mov/gif；README / TOOLS.md / ffmpeg-features.md / AGENTS.md 同步更新
+- **测试与文档**: 新增 MOV 视频端到端回归测试（真实引擎 + 抽帧验证容器可解码）；`test_parse_params_video_formats` 断言同步为 mp4/mov/gif；README / TOOLS.md / FFmpeg 构建文档 / AGENTS.md 同步更新
 
 ## v2.1.5 (2026-08-08)
 
@@ -168,7 +168,7 @@
 
 ### 📜 合规
 
-- **GPL 合规记录**: `tools/ffmpeg-features.md` 记录 libx264 具体版本（MSYS2 0.165.r3222）与 zlib 外部依赖、对应源码获取途径，说明本项目代码不构成衍生作品
+- **GPL 合规记录**: 当时的 FFmpeg 构建文档记录 libx264 具体版本（MSYS2 0.165.r3222）与 zlib 外部依赖、对应源码获取途径，说明本项目代码不构成衍生作品
 
 ## v2.0.0 (2026-08-06)
 
@@ -186,7 +186,7 @@
 - **视频按尺寸修复**: 视频任务此前忽略 width/height（`target_scale` 为空时静默退回 2x），现完整支持按尺寸模式——contain 等比缩放、cover 缩放后居中裁剪，均有真实视频端到端测试
 - **运行日志**: 新增 `server/logutil.py`，每次启动自动写 `logs/sd-enhance.log`（每日轮转保留 7 天），记录启动信息、任务生命周期、引擎/ffmpeg 子进程命令与失败 stderr；GUI「关于」弹窗显示日志路径，dev/测试环境同样写日志
 - **子进程无窗口**: 新增 `server/procutils.py`，所有 ffmpeg/引擎子进程调用统一走 `popen()`（Windows 下自动加 `CREATE_NO_WINDOW`）——修复 GUI 使用时反复弹出空命令行终端的问题（共 9 处 Popen 全覆盖）
-- **ffmpeg 自构建**: 发行 ffmpeg 换为自构建白名单最小版（ffmpeg 9.0 全静态，仅本项目所需组件），`tools/ffmpeg.exe` 103M → **7.5M**；发行 zip 降至约 62MB（详见 [ffmpeg-features.md](tools/ffmpeg-features.md)）
+- **ffmpeg 自构建**: 发行 ffmpeg 换为自构建白名单最小版（ffmpeg 9.0 全静态，仅本项目所需组件），`tools/ffmpeg.exe` 103M → **7.5M**；发行 zip 降至约 62MB（当前构建与许可说明见 [ffmpeg-realesrgan/README.md](ffmpeg-realesrgan/README.md)）
 
 ### 📦 缩小发行包体积
 

@@ -23,7 +23,7 @@
 $env:Path = (Join-Path $env:USERPROFILE '.cargo\bin') + ';' + $env:Path
 ```
 
-- 自行构建带滤镜的 FFmpeg 还需要 MSYS2 ucrt64、x264、nasm、pkgconf、Vulkan headers/loader、glslang 与 CMake。具体输入见源码仓库中的 `tools/ffmpeg-features.md` 和 `ffmpeg-realesrgan/README.md`。
+- 自行构建带滤镜的 FFmpeg 还需要 MSYS2 ucrt64、x264、nasm、pkgconf、Vulkan headers/loader、glslang 与 CMake。准备与构建入口见源码仓库中的 `ffmpeg-realesrgan/README.md`；完整 configure 白名单以 `ffmpeg-realesrgan/build_filter.sh` 和 `ffmpeg-realesrgan/linux/build-linux.sh` 为准。
 
 ### Linux / WSL2
 

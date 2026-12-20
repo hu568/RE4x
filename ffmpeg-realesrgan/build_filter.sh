@@ -4,7 +4,7 @@
 # Usage (MSYS2 bash, from anywhere):
 #   bash ffmpeg-realesrgan/build_filter.sh
 #
-# Prerequisites (already documented in tools/ffmpeg-features.md, plus):
+# Prerequisites (see ffmpeg-realesrgan/README.md):
 #   - MSYS2 ucrt64 toolchain, x264, nasm, pkgconf, vulkan-loader, vulkan-headers, glslang
 #   - tools/ncnn-src  (Tencent/ncnn, with the glslang submodule)
 #   - tools/ncnn-build (static libncnn.a produced by tools/build_ncnn.sh)
@@ -17,8 +17,8 @@
 set -e
 
 # Linux: no MSYS2/ucrt64 here. Dispatch to the native Linux toolchain build
-# (private-prefix ncnn/glslang/x264/zlib + FFmpeg n9.0; see linux/build-linux.sh
-# and PLAN/linux-build-report.md). Windows/MSYS2 keeps the original flow below.
+# (private-prefix ncnn/glslang/x264/zlib + FFmpeg n9.0; see linux/build-linux.sh).
+# Windows/MSYS2 keeps the original flow below.
 if [ "$(uname -s)" = "Linux" ]; then
     SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
     exec bash "$SCRIPT_DIR/linux/build-linux.sh" "$@"
