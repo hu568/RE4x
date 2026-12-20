@@ -63,8 +63,12 @@ pub fn prune_rotations(logs_dir: &Path, keep: usize) -> io::Result<Vec<PathBuf>>
     for entry in entries.flatten() {
         let name = entry.file_name();
         let Some(name) = name.to_str() else { continue };
-        let Some(suffix) = name.strip_prefix(&format!("{LOG_FILE_NAME}.")) else { continue };
-        let Ok(date) = NaiveDate::parse_from_str(suffix, "%Y-%m-%d") else { continue };
+        let Some(suffix) = name.strip_prefix(&format!("{LOG_FILE_NAME}.")) else {
+            continue;
+        };
+        let Ok(date) = NaiveDate::parse_from_str(suffix, "%Y-%m-%d") else {
+            continue;
+        };
         let path = entry.path();
         if path.is_file() {
             rotated.push((date, path));
@@ -91,7 +95,10 @@ fn rotate_file(logs_dir: &Path, date: NaiveDate) -> io::Result<()> {
         // The destination already exists (a clock that moved backwards, or more
         // than one process): append instead of losing either file.
         let mut src = File::open(&current)?;
-        let mut dst = OpenOptions::new().create(true).append(true).open(&rotated)?;
+        let mut dst = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&rotated)?;
         io::copy(&mut src, &mut dst)?;
         drop(src);
         drop(dst);
@@ -172,7 +179,9 @@ fn write_global(level: Level, name: &str, message: &str) {
     let Some(dir) = GLOBAL_DIR.get() else {
         return;
     };
-    let guard = WRITE_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let guard = WRITE_LOCK
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     let now = Local::now();
     let _ = append_at(dir, &now, level, name, message);
     drop(guard);
@@ -180,7 +189,9 @@ fn write_global(level: Level, name: &str, message: &str) {
 
 /// Write a log line to an explicit directory (does not require [`init`]).
 pub fn log_to(logs_dir: &Path, level: Level, name: &str, message: &str) -> io::Result<()> {
-    let guard = WRITE_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let guard = WRITE_LOCK
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     let now = Local::now();
     let result = append_at(logs_dir, &now, level, name, message);
     drop(guard);
@@ -226,7 +237,10 @@ mod tests {
     fn format_line_matches_python_layout() {
         let now = local_at(NaiveDate::from_ymd_opt(2026, 12, 19).unwrap(), 8, 7, 5);
         let line = format_line(&now, Level::Info, "re4x::api", "hello 世界");
-        assert_eq!(line, "2026-12-19 08:07:05 | INFO    | re4x::api | hello 世界");
+        assert_eq!(
+            line,
+            "2026-12-19 08:07:05 | INFO    | re4x::api | hello 世界"
+        );
         assert!(format_line(&now, Level::Warn, "n", "m").contains("| WARNING |"));
         assert!(format_line(&now, Level::Error, "n", "m").contains("| ERROR   |"));
         assert!(format_line(&now, Level::Debug, "n", "m").contains("| DEBUG   |"));
@@ -250,7 +264,8 @@ mod tests {
     fn set_mtime(path: &Path, when: DateTime<Local>) {
         let file = OpenOptions::new().append(true).open(path).unwrap();
         let stamp: std::time::SystemTime = when.into();
-        file.set_times(FileTimes::new().set_modified(stamp)).unwrap();
+        file.set_times(FileTimes::new().set_modified(stamp))
+            .unwrap();
     }
 
     #[test]
@@ -259,7 +274,14 @@ mod tests {
         let logs = dir.path().join("logs");
         let today = NaiveDate::from_ymd_opt(2026, 12, 19).unwrap();
         let yesterday = today - Duration::days(1);
-        append_at(&logs, &local_at(yesterday, 23, 59, 0), Level::Info, "n", "old").unwrap();
+        append_at(
+            &logs,
+            &local_at(yesterday, 23, 59, 0),
+            Level::Info,
+            "n",
+            "old",
+        )
+        .unwrap();
         set_mtime(&logs.join(LOG_FILE_NAME), local_at(yesterday, 23, 59, 0));
         assert!(rotate_if_needed(&logs, today).unwrap());
         assert!(!logs.join(LOG_FILE_NAME).exists());
@@ -269,7 +291,11 @@ mod tests {
         append_at(&logs, &local_at(today, 0, 0, 5), Level::Info, "n", "new").unwrap();
         assert!(logs.join(LOG_FILE_NAME).exists());
         assert!(!rotate_if_needed(&logs, today).unwrap());
-        assert!(fs::read_to_string(logs.join(LOG_FILE_NAME)).unwrap().contains("| new"));
+        assert!(
+            fs::read_to_string(logs.join(LOG_FILE_NAME))
+                .unwrap()
+                .contains("| new")
+        );
     }
 
     #[test]

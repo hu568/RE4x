@@ -221,7 +221,10 @@ mod tests {
     use std::collections::HashSet;
 
     fn is_task_id(id: &str) -> bool {
-        id.len() == 8 && id.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        id.len() == 8
+            && id
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
     }
 
     fn result(path: &str) -> TaskResult {
@@ -304,7 +307,10 @@ mod tests {
         let mut store = TaskStore::new(10);
         let id = store.create();
         store.set_stage(&id, Stage::Finalizing, 99, Some(1), Some(1));
-        let results = vec![result("C:/TMP/results/x/a.png"), result("C:/TMP/results/x/b.png")];
+        let results = vec![
+            result("C:/TMP/results/x/a.png"),
+            result("C:/TMP/results/x/b.png"),
+        ];
         store.succeed(&id, results.clone());
         let state = store.get(&id).unwrap();
         assert_eq!(state.status, TaskStatus::Succeeded);
@@ -352,7 +358,10 @@ mod tests {
         // fail() accepts a String as well; unknown ids do nothing.
         let id2 = store.create();
         store.fail(&id2, String::from("second failure"));
-        assert_eq!(store.get(&id2).unwrap().error.as_deref(), Some("second failure"));
+        assert_eq!(
+            store.get(&id2).unwrap().error.as_deref(),
+            Some("second failure")
+        );
         store.fail("ffffffff", "ignored");
         assert_eq!(store.get("ffffffff"), None);
     }

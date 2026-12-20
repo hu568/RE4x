@@ -238,7 +238,14 @@ mod tests {
         fs::create_dir_all(tmp.join("empty")).unwrap();
 
         let res = clear_cache(&tmp, false);
-        assert_eq!(res, ClearCacheResult { success: true, freed_bytes: 23, error: None });
+        assert_eq!(
+            res,
+            ClearCacheResult {
+                success: true,
+                freed_bytes: 23,
+                error: None
+            }
+        );
         assert!(tmp.is_dir(), "the TMP directory itself is kept");
         assert_eq!(fs::read_dir(&tmp).unwrap().count(), 0);
         assert_eq!(dir_size(&tmp), 0);
@@ -246,7 +253,11 @@ mod tests {
         // Clearing again on an empty TMP is a successful no-op.
         assert_eq!(
             clear_cache(&tmp, false),
-            ClearCacheResult { success: true, freed_bytes: 0, error: None }
+            ClearCacheResult {
+                success: true,
+                freed_bytes: 0,
+                error: None
+            }
         );
         assert!(tmp.is_dir());
     }
@@ -257,7 +268,14 @@ mod tests {
         let tmp = dir.path().join("TMP");
         assert!(!tmp.exists());
         let res = clear_cache(&tmp, false);
-        assert_eq!(res, ClearCacheResult { success: true, freed_bytes: 0, error: None });
+        assert_eq!(
+            res,
+            ClearCacheResult {
+                success: true,
+                freed_bytes: 0,
+                error: None
+            }
+        );
         assert!(tmp.is_dir());
     }
 
@@ -269,7 +287,11 @@ mod tests {
         let res = clear_cache(&tmp, true);
         assert_eq!(
             res,
-            ClearCacheResult { success: false, freed_bytes: 0, error: Some("tasks-running".to_string()) }
+            ClearCacheResult {
+                success: false,
+                freed_bytes: 0,
+                error: Some("tasks-running".to_string())
+            }
         );
         assert!(tmp.join("keep.bin").is_file());
         assert_eq!(dir_size(&tmp), 6);
@@ -354,15 +376,28 @@ mod tests {
         assert_eq!(dir_size(&link), 0);
 
         let res = clear_cache(&tmp, false);
-        assert_eq!(res, ClearCacheResult { success: true, freed_bytes: 6, error: None });
+        assert_eq!(
+            res,
+            ClearCacheResult {
+                success: true,
+                freed_bytes: 6,
+                error: None
+            }
+        );
         assert!(!tmp.join("normal.bin").exists());
         assert!(!tmp.join("nested").exists());
         assert!(tmp.is_dir());
         // The target and its content are untouched.
-        assert!(outside.join("secret.txt").is_file(), "link target must survive");
+        assert!(
+            outside.join("secret.txt").is_file(),
+            "link target must survive"
+        );
         assert_eq!(fs::read(outside.join("secret.txt")).unwrap(), vec![0u8; 7]);
         // Only the link entry itself was removed.
-        assert!(fs::symlink_metadata(&link).is_err(), "link entry should be removed, not followed");
+        assert!(
+            fs::symlink_metadata(&link).is_err(),
+            "link entry should be removed, not followed"
+        );
         assert!(fs::read_dir(&tmp).unwrap().next().is_none());
         assert_eq!(dir_size(&tmp), 0);
     }
@@ -383,10 +418,20 @@ mod tests {
         // The link target's 9 bytes are not counted through the link.
         assert_eq!(dir_size(&tmp), 0);
         let res = clear_cache(&tmp, false);
-        assert_eq!(res, ClearCacheResult { success: true, freed_bytes: 0, error: None });
+        assert_eq!(
+            res,
+            ClearCacheResult {
+                success: true,
+                freed_bytes: 0,
+                error: None
+            }
+        );
         assert!(target.is_file(), "file symlink target must survive");
         assert_eq!(fs::read(&target).unwrap().len(), 9);
-        assert!(fs::symlink_metadata(&link).is_err(), "link entry should be removed");
+        assert!(
+            fs::symlink_metadata(&link).is_err(),
+            "link entry should be removed"
+        );
         assert!(fs::read_dir(&tmp).unwrap().next().is_none());
     }
 
@@ -412,15 +457,28 @@ mod tests {
         let res = clear_cache(&tmp, false);
         assert_eq!(res.success, true);
         assert_eq!(res.error, None);
-        assert_eq!(res.freed_bytes, 3, "only free.bin (3 bytes) was actually freed");
-        assert!(tmp.join("locked.bin").exists(), "locked file is skipped, not fatal");
+        assert_eq!(
+            res.freed_bytes, 3,
+            "only free.bin (3 bytes) was actually freed"
+        );
+        assert!(
+            tmp.join("locked.bin").exists(),
+            "locked file is skipped, not fatal"
+        );
         assert!(!tmp.join("free.bin").exists());
         assert_eq!(dir_size(&tmp), 5);
 
         // Once the handle is closed the remaining file can be cleared.
         drop(handle);
         let res = clear_cache(&tmp, false);
-        assert_eq!(res, ClearCacheResult { success: true, freed_bytes: 5, error: None });
+        assert_eq!(
+            res,
+            ClearCacheResult {
+                success: true,
+                freed_bytes: 5,
+                error: None
+            }
+        );
         assert_eq!(dir_size(&tmp), 0);
         assert!(fs::read_dir(&tmp).unwrap().next().is_none());
     }
@@ -455,7 +513,14 @@ mod tests {
 
         drop(handle);
         let res = clear_cache(&tmp, false);
-        assert_eq!(res, ClearCacheResult { success: true, freed_bytes: 6, error: None });
+        assert_eq!(
+            res,
+            ClearCacheResult {
+                success: true,
+                freed_bytes: 6,
+                error: None
+            }
+        );
         assert_eq!(fs::read_dir(&tmp).unwrap().count(), 0);
     }
 
@@ -477,7 +542,10 @@ mod tests {
         // Nothing was deleted through the root link.
         assert!(outside.join("secret.txt").is_file());
         assert_eq!(fs::read(&outside.join("secret.txt")).unwrap(), vec![0u8; 7]);
-        assert!(fs::symlink_metadata(&tmp_link).is_ok(), "the link entry itself is left in place");
+        assert!(
+            fs::symlink_metadata(&tmp_link).is_ok(),
+            "the link entry itself is left in place"
+        );
         // Active-task refusal still takes precedence.
         let active = clear_cache(&tmp_link, true);
         assert_eq!(active.error.as_deref(), Some("tasks-running"));
@@ -509,10 +577,23 @@ mod tests {
         assert_eq!(dir_size(&tmp), 4);
         assert_eq!(dir_size(&junction), 0);
         let res = clear_cache(&tmp, false);
-        assert_eq!(res, ClearCacheResult { success: true, freed_bytes: 4, error: None });
-        assert!(outside.join("secret.txt").is_file(), "junction target must survive");
+        assert_eq!(
+            res,
+            ClearCacheResult {
+                success: true,
+                freed_bytes: 4,
+                error: None
+            }
+        );
+        assert!(
+            outside.join("secret.txt").is_file(),
+            "junction target must survive"
+        );
         assert_eq!(fs::read(&outside.join("secret.txt")).unwrap(), vec![0u8; 7]);
-        assert!(fs::symlink_metadata(&junction).is_err(), "junction entry removed");
+        assert!(
+            fs::symlink_metadata(&junction).is_err(),
+            "junction entry removed"
+        );
         assert_eq!(fs::read_dir(&tmp).unwrap().count(), 0);
     }
 }
