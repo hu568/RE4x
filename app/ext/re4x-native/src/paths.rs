@@ -9,22 +9,31 @@
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
-/// Directory (under the home root) holding the engine, ffmpeg and the models.
+/// Directory (under the home root) holding the bundled tools (ffmpeg, optional ffprobe) and the models.
 pub const TOOLS_DIR_NAME: &str = "tools";
 /// Directory (under the home root) holding every intermediate and result cache.
 pub const TMP_DIR_NAME: &str = "TMP";
-/// Directory (under the home root) holding the optional rotated log files.
+/// Directory (under the home root) holding the active and rotated log files.
 pub const LOGS_DIR_NAME: &str = "logs";
 /// Name of the active log file inside [`LOGS_DIR_NAME`].
 pub const LOG_FILE_NAME: &str = "sd-enhance.log";
 /// Log path relative to the app root, as shown in the About dialog.
+/// Uses the platform's path separator: logs\sd-enhance.log on Windows,
+/// logs/sd-enhance.log on Unix.
+#[cfg(windows)]
 pub const LOG_RELATIVE_PATH: &str = "logs\\sd-enhance.log";
-/// File name of the Real-ESRGAN ncnn-Vulkan engine inside `tools/`.
-pub const ENGINE_EXE_NAME: &str = "realesrgan-ncnn-vulkan.exe";
-/// File name of the bundled ffmpeg inside `tools/`.
+#[cfg(not(windows))]
+pub const LOG_RELATIVE_PATH: &str = "logs/sd-enhance.log";
+/// Executable name of the bundled ffmpeg inside tools (ffmpeg.exe on Windows, ffmpeg on Unix).
+#[cfg(windows)]
 pub const FFMPEG_EXE_NAME: &str = "ffmpeg.exe";
-/// Optional ffprobe; when absent video probing falls back to ffmpeg.
+#[cfg(not(windows))]
+pub const FFMPEG_EXE_NAME: &str = "ffmpeg";
+/// Executable name of the optional ffprobe inside tools; when absent video probing falls back to ffmpeg.
+#[cfg(windows)]
 pub const FFPROBE_EXE_NAME: &str = "ffprobe.exe";
+#[cfg(not(windows))]
+pub const FFPROBE_EXE_NAME: &str = "ffprobe";
 /// Sub-directory of `tools/` holding the `.param` / `.bin` model pairs.
 pub const MODELS_DIR_NAME: &str = "models";
 /// Environment variable overriding the app root (development / tests).
@@ -68,17 +77,12 @@ impl Home {
         self.logs_dir().join(LOG_FILE_NAME)
     }
 
-    /// `<root>/tools/realesrgan-ncnn-vulkan.exe` (may not exist).
-    pub fn engine_path(&self) -> PathBuf {
-        self.tools_dir().join(ENGINE_EXE_NAME)
-    }
-
-    /// `<root>/tools/ffmpeg.exe` (may not exist).
+    /// `<root>/tools/ffmpeg(.exe)` (may not exist; see FFMPEG_EXE_NAME).
     pub fn ffmpeg_path(&self) -> PathBuf {
         self.tools_dir().join(FFMPEG_EXE_NAME)
     }
 
-    /// `<root>/tools/ffprobe.exe` (optional; may not exist).
+    /// `<root>/tools/ffprobe(.exe)` (optional; may not exist; see FFPROBE_EXE_NAME).
     pub fn ffprobe_path(&self) -> PathBuf {
         self.tools_dir().join(FFPROBE_EXE_NAME)
     }
@@ -104,7 +108,8 @@ impl Home {
     }
 }
 
-/// The log path relative to the app root (`logs\sd-enhance.log`).
+/// The log path relative to the app root, using the platform separator
+/// (`logs\sd-enhance.log` on Windows, `logs/sd-enhance.log` on Unix).
 pub fn log_relative_path() -> String {
     LOG_RELATIVE_PATH.to_owned()
 }
@@ -149,58 +154,85 @@ mod tests {
 
     #[test]
     fn explicit_home_computes_every_location() {
-        let root = PathBuf::from(r"D:\fake\RE4x");
+        let root = PathBuf::from("fake-root").join("RE4x");
         let home = Home::explicit(&root);
         assert_eq!(home.root, root);
         assert_eq!(home.tools_dir(), root.join("tools"));
         assert_eq!(home.tmp_dir(), root.join("TMP"));
         assert_eq!(home.logs_dir(), root.join("logs"));
         assert_eq!(home.log_file(), root.join("logs").join("sd-enhance.log"));
-        assert_eq!(home.engine_path(), root.join("tools").join("realesrgan-ncnn-vulkan.exe"));
-        assert_eq!(home.ffmpeg_path(), root.join("tools").join("ffmpeg.exe"));
-        assert_eq!(home.ffprobe_path(), root.join("tools").join("ffprobe.exe"));
+        assert_eq!(home.ffmpeg_path(), root.join("tools").join(FFMPEG_EXE_NAME));
+        assert_eq!(
+            home.ffprobe_path(),
+            root.join("tools").join(FFPROBE_EXE_NAME)
+        );
         assert_eq!(home.models_dir(), root.join("tools").join("models"));
         assert_eq!(home.results_dir(), root.join("TMP").join("results"));
-        assert_eq!(home.result_dir("abcd1234"), root.join("TMP").join("results").join("abcd1234"));
+        assert_eq!(
+            home.result_dir("abcd1234"),
+            root.join("TMP").join("results").join("abcd1234")
+        );
         assert_eq!(home.single_dir(), root.join("TMP").join("single"));
     }
 
     #[test]
+    fn tool_names_follow_the_platform() {
+        #[cfg(windows)]
+        {
+            assert_eq!(FFMPEG_EXE_NAME, "ffmpeg.exe");
+            assert_eq!(FFPROBE_EXE_NAME, "ffprobe.exe");
+        }
+        #[cfg(not(windows))]
+        {
+            assert_eq!(FFMPEG_EXE_NAME, "ffmpeg");
+            assert_eq!(FFPROBE_EXE_NAME, "ffprobe");
+        }
+        let home = Home::explicit("root");
+        assert_eq!(home.ffmpeg_path(), home.tools_dir().join(FFMPEG_EXE_NAME));
+        assert_eq!(home.ffprobe_path(), home.tools_dir().join(FFPROBE_EXE_NAME));
+    }
+
+    #[test]
     fn env_home_wins_over_executable_directory() {
-        let exe = Path::new(r"C:\apps\RE4x\re4x.exe");
-        let env = OsString::from(r"D:\work\re4x-home");
-        let home = resolve_home_from(Some(&env), Some(exe));
-        assert_eq!(home.root, PathBuf::from(r"D:\work\re4x-home"));
+        let exe = PathBuf::from("apps").join("RE4x").join("re4x");
+        let env_dir = PathBuf::from("work").join("re4x-home");
+        let env = OsString::from(env_dir.as_os_str());
+        let home = resolve_home_from(Some(&env), Some(&exe));
+        assert_eq!(home.root, env_dir);
     }
 
     #[test]
     fn empty_or_blank_env_falls_back_to_executable_directory() {
-        let exe = Path::new(r"C:\apps\RE4x\re4x.exe");
+        let exe = PathBuf::from("apps").join("RE4x").join("re4x");
+        let expected = exe.parent().unwrap().to_path_buf();
         assert_eq!(
-            resolve_home_from(Some(OsStr::new("")), Some(exe)).root,
-            PathBuf::from(r"C:\apps\RE4x")
+            resolve_home_from(Some(OsStr::new("")), Some(&exe)).root,
+            expected
         );
         assert_eq!(
-            resolve_home_from(Some(OsStr::new("   ")), Some(exe)).root,
-            PathBuf::from(r"C:\apps\RE4x")
+            resolve_home_from(Some(OsStr::new("   ")), Some(&exe)).root,
+            expected
         );
-        assert_eq!(
-            resolve_home_from(None, Some(exe)).root,
-            PathBuf::from(r"C:\apps\RE4x")
-        );
+        assert_eq!(resolve_home_from(None, Some(&exe)).root, expected);
     }
 
     #[test]
     fn quoted_env_home_is_unquoted() {
-        let exe = Path::new(r"C:\apps\RE4x\re4x.exe");
-        let env = OsString::from(r#"  "D:\work\re4x home"  "#);
-        let home = resolve_home_from(Some(&env), Some(exe));
-        assert_eq!(home.root, PathBuf::from(r"D:\work\re4x home"));
+        let exe = PathBuf::from("apps").join("RE4x").join("re4x");
+        let target = PathBuf::from("work").join("re4x home");
+        let env = OsString::from(format!("  \"{}\"  ", target.display()));
+        let home = resolve_home_from(Some(&env), Some(&exe));
+        assert_eq!(home.root, target);
     }
 
     #[test]
-    fn log_relative_path_is_fixed_and_relative() {
-        assert_eq!(log_relative_path(), "logs\\sd-enhance.log");
-        assert!(!Path::new(&log_relative_path()).is_absolute());
+    fn log_relative_path_is_fixed_relative_and_uses_the_platform_separator() {
+        let relative = log_relative_path();
+        assert_eq!(relative, LOG_RELATIVE_PATH);
+        #[cfg(windows)]
+        assert_eq!(relative, "logs\\sd-enhance.log");
+        #[cfg(not(windows))]
+        assert_eq!(relative, "logs/sd-enhance.log");
+        assert!(!Path::new(&relative).is_absolute());
     }
 }

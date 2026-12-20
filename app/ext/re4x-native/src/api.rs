@@ -3,9 +3,10 @@
 //! State lives in one OnceLock<Mutex<AppState>>: the resolved Home, the
 //! TaskStore (max 100, evicting the oldest finished task and its result cache)
 //! and the set of task ids whose worker thread has not finished yet. Blocking
-//! work (disk scans, validation, dialogs, cache clearing, shell calls) runs on
-//! blocking threads; pipeline work runs on plain std threads so it does not
-//! occupy the runtime's blocking pool for the whole render.
+//! work (disk scans, validation, dialogs, cache clearing, shell calls and the
+//! ffmpeg filter self-check) runs on blocking threads; pipeline work runs on
+//! plain std threads so it does not occupy the runtime's blocking pool for the
+//! whole render.
 
 use std::collections::HashSet;
 use std::fs;
@@ -112,7 +113,10 @@ impl AppState {
 static STATE: OnceLock<Mutex<AppState>> = OnceLock::new();
 
 /// The process-global state, initialized on first use: resolves the home,
-/// initializes logging once, creates TMP/ and logs the startup self-check.
+/// initializes logging once, creates TMP/ and logs the startup banner. The
+/// startup self-check (which probes ffmpeg for the realesrgan filter) is run
+/// and logged by Re4x::startup_check on a blocking worker instead, so this
+/// lazy initialization stays cheap on the UI thread.
 fn state() -> &'static Mutex<AppState> {
     STATE.get_or_init(|| {
         let home = paths::resolve_home();
@@ -125,10 +129,7 @@ fn bootstrap_process(home: &Home) {
     logging::init(&home.logs_dir());
     logging::info(
         "re4x::api",
-        &format!(
-            "=== RE4x SD Enhance v{} starting ===",
-            env!("RE4X_VERSION")
-        ),
+        &format!("=== RE4x SD Enhance v{} starting ===", env!("RE4X_VERSION")),
     );
     logging::info("re4x::api", &format!("app root: {}", home.root.display()));
     logging::info(
@@ -141,7 +142,15 @@ fn bootstrap_process(home: &Home) {
             &format!("cannot create TMP {}: {error}", home.tmp_dir().display()),
         );
     }
-    let report = system::startup_check(home);
+}
+
+/// Write a startup self-check result into the session log.
+///
+/// Kept separate from bootstrap_process: the check spawns the bundled ffmpeg
+/// once to probe for the realesrgan filter, so it must only run from a
+/// blocking worker (Re4x::startup_check), never during lazy state creation on
+/// the UI thread.
+fn log_startup_report(report: &StartupReport) {
     if report.ok {
         logging::info("re4x::api", "startup check: ok");
     } else {
@@ -330,12 +339,13 @@ fn run_job(home: Home, task_id: String, job: Job, parsed: ParsedParams) {
         &format!("[{task_id}] task started: {}", job.label()),
     );
 
-    let report = |stage: Stage, progress: u32, stage_done: Option<u32>, stage_total: Option<u32>| {
-        let mut state = lock_state();
-        state
-            .tasks
-            .set_stage(&task_id, stage, progress, stage_done, stage_total);
-    };
+    let report =
+        |stage: Stage, progress: u32, stage_done: Option<u32>, stage_total: Option<u32>| {
+            let mut state = lock_state();
+            state
+                .tasks
+                .set_stage(&task_id, stage, progress, stage_done, stage_total);
+        };
 
     let outcome = match &job {
         Job::Single(input) => pipeline::run_single(&home, &task_id, input, &parsed, &report),
@@ -401,8 +411,8 @@ fn shutdown_now() -> Result<(), String> {
             &format!("shutdown: marked {} unfinished task(s)", active_ids.len()),
         );
     }
-    // Terminate every child process tree (engine / ffmpeg); this makes blocked
-    // pipeline workers return promptly with an error.
+    // Terminate every child process tree (ffmpeg); this makes blocked pipeline
+    // workers return promptly with an error.
     process::shutdown_all();
     logging::info("re4x::api", "shutdown: child processes terminated");
     Ok(())
@@ -422,13 +432,25 @@ impl Re4x {
         system::app_info()
     }
 
-    /// Check the bundled engine, ffmpeg and models; returns actionable Chinese issues.
+    /// Check the bundled ffmpeg (including its in-process realesrgan filter) and
+    /// models; returns actionable Chinese issues. Runs on a blocking worker because
+    /// the filter probe spawns the bundled ffmpeg once; the result is also written
+    /// to the session log.
     pub async fn startup_check() -> StartupReport {
         let home = home_snapshot();
-        match blocking(move || system::startup_check(&home)).await {
+        match blocking(move || {
+            let report = system::startup_check(&home);
+            log_startup_report(&report);
+            report
+        })
+        .await
+        {
             Ok(report) => report,
             Err(error) => {
-                logging::error("re4x::api", &format!("startup check worker failed: {error}"));
+                logging::error(
+                    "re4x::api",
+                    &format!("startup check worker failed: {error}"),
+                );
                 StartupReport {
                     ok: false,
                     issues: vec![format!("启动检查失败：{error}")],
@@ -496,10 +518,7 @@ impl Re4x {
     }
 
     /// Validate and enqueue a multi-file task. Resolves to the task id.
-    pub async fn submit_files(
-        paths: Vec<String>,
-        params: UpscaleParams,
-    ) -> Result<String, String> {
+    pub async fn submit_files(paths: Vec<String>, params: UpscaleParams) -> Result<String, String> {
         blocking(move || {
             let home = home_snapshot();
             let files: Vec<String> = paths
@@ -611,14 +630,12 @@ impl Re4x {
 
     /// Copy a result to the complete destination path (overwriting an existing file).
     pub async fn save_result(source: String, destination: String) -> Result<(), String> {
-        blocking(move || {
-            system::save_result(Path::new(&source), Path::new(&destination))
-        })
-        .await
-        .map_err(|error| format!("保存结果失败：{error}"))?
+        blocking(move || system::save_result(Path::new(&source), Path::new(&destination)))
+            .await
+            .map_err(|error| format!("保存结果失败：{error}"))?
     }
 
-    /// Open the log folder in Explorer.
+    /// Open the log folder in the system file manager (Explorer / xdg-open).
     pub async fn open_log_folder() -> Result<(), String> {
         let home = home_snapshot();
         blocking(move || system::open_log_folder(&home))
@@ -688,7 +705,11 @@ mod tests {
         let good = params("good", "png");
         let png = dir.path().join("pic.png").to_string_lossy().into_owned();
         let txt = dir.path().join("pic.TXT").to_string_lossy().into_owned();
-        let missing = dir.path().join("missing.png").to_string_lossy().into_owned();
+        let missing = dir
+            .path()
+            .join("missing.png")
+            .to_string_lossy()
+            .into_owned();
         let folder = dir.path().join("folder").to_string_lossy().into_owned();
 
         let err = validate_single(&home, "", &good).unwrap_err();
@@ -763,7 +784,11 @@ mod tests {
         let input = dir.path().join("folder").to_string_lossy().into_owned();
         let file_input = dir.path().join("pic.png").to_string_lossy().into_owned();
         let missing = dir.path().join("nope").to_string_lossy().into_owned();
-        let new_output = dir.path().join("fresh-output").to_string_lossy().into_owned();
+        let new_output = dir
+            .path()
+            .join("fresh-output")
+            .to_string_lossy()
+            .into_owned();
         let file_output = dir.path().join("pic.png").to_string_lossy().into_owned();
 
         let err = validate_directory(&home, "", None, &good).unwrap_err();
@@ -776,8 +801,7 @@ mod tests {
         assert!(err.contains("输出路径不是文件夹"), "err: {err}");
 
         // Output dir may be absent (created by the task later) or blank (-> None).
-        let (parsed, out) =
-            validate_directory(&home, &input, Some(&new_output), &good).unwrap();
+        let (parsed, out) = validate_directory(&home, &input, Some(&new_output), &good).unwrap();
         assert_eq!(parsed.model, "good");
         assert_eq!(out.as_deref(), Some(new_output.as_str()));
         let (_, out) = validate_directory(&home, &input, None, &good).unwrap();
@@ -835,9 +859,18 @@ mod tests {
 
         let new_id = state.create_task();
         assert_eq!(state.tasks.len(), MAX_TASKS);
-        assert!(!home.result_dir(&ids[0]).exists(), "oldest finished cache removed");
-        assert!(home.result_dir(&ids[1]).exists(), "second oldest stays for now");
-        assert!(home.result_dir(&ids[2]).exists(), "unfinished task cache kept");
+        assert!(
+            !home.result_dir(&ids[0]).exists(),
+            "oldest finished cache removed"
+        );
+        assert!(
+            home.result_dir(&ids[1]).exists(),
+            "second oldest stays for now"
+        );
+        assert!(
+            home.result_dir(&ids[2]).exists(),
+            "unfinished task cache kept"
+        );
         assert!(state.tasks.get(&ids[0]).is_none());
         assert!(state.tasks.get(&ids[1]).is_some());
         assert!(state.tasks.get(&new_id).is_some());
@@ -852,9 +885,26 @@ mod tests {
     #[test]
     fn job_labels_describe_their_inputs() {
         assert!(Job::Single("a.png".into()).label().contains("a.png"));
-        assert_eq!(Job::Files(vec!["a".into(), "b".into()]).label(), "file batch: 2 file(s)");
-        assert!(Job::Directory { input_dir: "in".into(), output_dir: None }.label().contains("<TMP>"));
-        assert!(Job::Directory { input_dir: "in".into(), output_dir: Some("out".into()) }.label().contains("out"));
+        assert_eq!(
+            Job::Files(vec!["a".into(), "b".into()]).label(),
+            "file batch: 2 file(s)"
+        );
+        assert!(
+            Job::Directory {
+                input_dir: "in".into(),
+                output_dir: None
+            }
+            .label()
+            .contains("<TMP>")
+        );
+        assert!(
+            Job::Directory {
+                input_dir: "in".into(),
+                output_dir: Some("out".into())
+            }
+            .label()
+            .contains("out")
+        );
         assert!(Job::Video("v.mp4".into()).label().contains("v.mp4"));
     }
 }
