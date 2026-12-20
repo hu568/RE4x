@@ -18,6 +18,9 @@ sha2 = "0.11"
 # feature set pulls in zstd/bzip2/aes etc. that this tool never uses.
 zip = { version = "9.10", default-features = false, features = ["deflate-flate2"] }
 flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+# Linux releases are assembled and re-read as .tar.gz entirely in Rust; the
+# tar crate handles ustar/GNU long names and Unix modes without a host tar.
+tar = "0.4"
 
 [target.'cfg(windows)'.dependencies]
 # --extreme 的本地 runner 沿用 NSH 打包器写入的图标/版本/清单资源。
